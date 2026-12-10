@@ -116,9 +116,11 @@ The rules are in the repo, but they take effect only after
 
 `PRODUCT.md` and the module plan list these, but no fields have been designed:
 
-- Assessment results (OCI-R, SI-R, the "Keep or let go" task) - Module 4
-- AI screening results and reports - Module 9
-- Therapy program progress - Module 10
-- Progress tracking, history, chatbot - Module 11
+- Assessment results (OCI-R, SI-R, the "Keep or let go" task) - Module 5
+- AI screening results - Module 7; reports - Module 8
+- Therapy program progress - Module 9
+- Progress tracking - Module 10
+- Assessment and therapy history - Module 11
+- Chatbot - Module 12
 
 Add each one to this file when its first Firestore write is written.

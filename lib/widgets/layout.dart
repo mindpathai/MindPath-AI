@@ -8,7 +8,7 @@ import 'package:mindpath_ai/widgets/line_icon.dart';
 
 /// The closing note on the sign-in screens.
 const String kNoDiagnosisNote =
-    'MindPath gives preliminary screening and self-help. It does not '
+    'MindPath gives preliminary screening and self-support. It does not '
     'diagnose, and it does not replace a doctor or therapist.';
 
 /// Centres a screen body in a phone-width column (max 440).
@@ -87,7 +87,7 @@ class ScreenScroll extends StatelessWidget {
 class BrandHeader extends StatelessWidget {
   const BrandHeader({
     super.key,
-    this.title = 'MindPath',
+    this.title = 'MindPath AI',
     required this.caption,
     this.centered = false,
   });

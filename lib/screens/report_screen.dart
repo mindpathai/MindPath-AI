@@ -59,7 +59,7 @@ class ReportScreen extends StatelessWidget {
                   title: 'Your results',
                   onBack: () => _back(context),
                   // Hidden: there is nothing to share yet. Unlocked by
-                  // report export (Module 9).
+                  // report export (Module 8).
                   trailing: Features.reportExport
                       ? IconButton(
                           tooltip: 'Share',
@@ -107,7 +107,7 @@ class ReportScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpace.s14),
                 // Hidden: it leads to a program that does not exist yet.
-                // Unlocked by Therapy (Module 10).
+                // Unlocked by Therapy (Module 9).
                 if (Features.therapy) ...[
                   RowCard(
                     glyph: LineGlyphs.ladder,

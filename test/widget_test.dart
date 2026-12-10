@@ -66,7 +66,7 @@ void main() {
       MindPathApp(authService: MockAuthService(delay: Duration.zero)),
     );
     await tester.pump();
-    expect(find.text('MindPath'), findsOneWidget);
+    expect(find.text('MindPath AI'), findsOneWidget);
     expect(find.text('Log in'), findsOneWidget);
   });
 

@@ -1,11 +1,11 @@
 {
-    "name": "mindpath_ai",
-    "short_name": "mindpath_ai",
+    "name": "MindPath AI",
+    "short_name": "MindPath AI",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "FyP",
+    "description": "MindPath AI: An Explainable AI System for Preliminary Screening and Self-Support in Obsessive-Compulsive Disorder and Hoarding Disorder",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -34,7 +34,7 @@ UA = {"User-Agent": "MindPathAI-FYP/1.0 (academic use)"}
 
 # The 11 files we actually need. Everything else in the record is ignored.
 WANTED = {
-    # --- Module 5: OCD Linguistic - "other condition" class -----------------
+    # --- Module 4 data for the OCD text model (Module 7): "other condition" class ---
     "anxiety_pre_features_tfidf_256.csv":        "other_condition",
     "depression_pre_features_tfidf_256.csv":     "other_condition",
     "ptsd_pre_features_tfidf_256.csv":           "other_condition",
@@ -43,10 +43,10 @@ WANTED = {
     "autism_pre_features_tfidf_256.csv":         "other_condition",
     "socialanxiety_pre_features_tfidf_256.csv":  "other_condition",
     "EDAnonymous_pre_features_tfidf_256.csv":    "other_condition",
-    # --- Modules 5 and 9: control / non-crisis class ------------------------
+    # --- Modules 7 and 9: control / non-crisis class ------------------------
     "fitness_pre_features_tfidf_256.csv":        "control",
     "personalfinance_pre_features_tfidf_256.csv": "control",
-    # --- Module 9: crisis class ---------------------------------------------
+    # --- Module 9 (Safety Support): crisis class ----------------------------
     "suicidewatch_pre_features_tfidf_256.csv":   "crisis",
 }
 

@@ -107,9 +107,9 @@ Planned responsibilities, from the module plan:
 
 | Module | What the service will do |
 |---|---|
-| 5, 7 | Rate a room photo for clutter on the HINDER Clutter Image Rating scale (1 to 9). Baseline CNN first, then a ViT. |
-| 6, 8 | Classify user text for OCD-related language. Baseline classifier first, then a transformer. Classes come from the corpora in `docs/DATA.md` (`ocd`, `other_condition`, and `control` in the 3-class set). |
-| 9 | Explain each model output (SHAP) and build the assessment report. |
+| 7 | Rate a room photo for clutter on the HINDER Clutter Image Rating scale (1 to 9). Baseline CNN first, then a ViT. |
+| 7 | Classify user text for OCD-related language. Baseline classifier first, then a transformer. Classes come from the corpora in `docs/DATA.md` (`ocd`, `other_condition`, and `control` in the 3-class set). |
+| 8 | Explain each model output (SHAP) and build the assessment report. |
 
 The planned endpoints are in `API-CONTRACT.md`.
 

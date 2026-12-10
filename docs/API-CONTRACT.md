@@ -2,7 +2,7 @@
 
 > **Status: planned, not implemented.** `backend/` is empty and the app does not call any
 > of these endpoints yet. Paths and field names here are **proposals** to agree on before
-> Modules 7 to 9. The facts they carry (models, label sets, instruments, report contents)
+> Modules 7 and 8. The facts they carry (models, label sets, instruments, report contents)
 > come from the sources cited in each section. Anything not decided yet is listed under
 > [Open decisions](#open-decisions) and is not filled in.
 
@@ -268,7 +268,7 @@ disclaimer. Values above are the design's sample data.
 | `dimensions[].value` | 0 to 1, drawn as a ring |
 | `dimensions[].source` | `"instrument"` or `"ai"`, so the screen can show which layer each line came from |
 | `ai_summary` | `null` when `ai.available` is `false` |
-| `suggested_next` | Will point to a therapy program once Module 10 exists. Not linked to anything yet. |
+| `suggested_next` | Will point to a therapy program once Module 9 exists. Not linked to anything yet. |
 
 ## Open decisions
 
@@ -285,7 +285,7 @@ purpose.
 | Dimension mapping and level thresholds | See `/v1/reports` |
 | Image explanation method and shape | SHAP is named in the stack; output format for images not chosen |
 | 2-class or 3-class OCD model in production | Both corpora exist (`docs/DATA.md`) |
-| Whether reports are built on the server or on the phone | Module 9 groups the report with the inference service. Building it on the phone would also work offline. |
+| Whether reports are built on the server or on the phone | Module 8 covers both the explanations and the report, and the explanations come from the inference service, which argues for building the report there too. Building it on the phone would also work offline. |
 | Report export (Share button) | Placeholder on the Report screen; format not chosen |
 | Where results are stored | No Firestore schema for screenings or reports yet (`DATABASE-SCHEMA.md`) |
 | Hosting | Not chosen |

@@ -36,7 +36,7 @@ It combines established clinical scoring instruments with AI models trained on c
 
 - **Stack:** Flutter (Dart) app, plus a FastAPI (Python) backend for PyTorch, scikit-learn, and SHAP inference. Firebase handles Authentication, Firestore, and Storage.
 - **Offline fallback:** rule-based OCI-R and SI-R scoring runs on-device in Dart. AI models run on the backend as an additional layer.
-- **Scope:** exactly two conditions, OCD and Hoarding Disorder. BDD is excluded and must not appear anywhere.
+- **Scope:** exactly two conditions, OCD and Hoarding Disorder. No other condition is in scope.
 - **Terminology:** always "preliminary screening". Never "diagnosis", "diagnose", or "you have X" in UI copy or code comments.
 - **Language:** English only. OCI-R and SI-R are used in their validated English versions.
 - **Data:** stored in Firebase under the user's account after explicit consent at registration ("I understand this app gives a preliminary screening (an early check), not a medical diagnosis"). Room photos are uploaded to the backend for the AI model.

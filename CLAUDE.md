@@ -62,7 +62,8 @@ and response prevention for OCD, structured sorting practice for Hoarding.
 
 ## The 12 modules — authoritative numbering
 Use this numbering everywhere. Older files in this repo used a different scheme where
-the dataset work was Module 3; that is being corrected to match this list.
+the dataset work was Module 3. Corrected across the repo on 10 Dec 2026; see
+docs/viva/01-naming.md for the old schemes and the full change list.
 
 | #  | Module | Phase | Owner |
 |----|--------|-------|-------|

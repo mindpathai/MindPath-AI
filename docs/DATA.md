@@ -214,7 +214,7 @@ row counts and the fifteen most distinctive words per class for every run.
 ## Hoarding image data (HINDER)
 
 Room photos rated on the nine-point Clutter Image Rating (CIR) scale, for the hoarding
-image model (Modules 5 and 7).
+image model (Module 7).
 
 **Final split (decided 2026-10-27):** all 1,323 HINDER-2018 images are the held-out
 cross-dataset test set, and the 659 HINDER-2025 images that share no photo with

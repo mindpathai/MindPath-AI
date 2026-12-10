@@ -294,7 +294,7 @@ class QuickActionCard extends StatelessWidget {
 }
 
 /// The two self-support exercises, side by side. The exercises arrive with
-/// Therapy (Module 10); until then a tap says so rather than doing nothing.
+/// Therapy (Module 9); until then a tap says so rather than doing nothing.
 class SupportOptions extends StatefulWidget {
   const SupportOptions({super.key});
 

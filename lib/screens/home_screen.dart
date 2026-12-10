@@ -23,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int? _mood;
 
   /// The support options are hidden until an answer makes them relevant.
-  /// Assessment results join this check once scoring exists (Module 4).
+  /// Assessment results join this check once scoring exists (Module 5).
   bool get _showSupport {
     final mood = _mood;
     return mood != null && MoodStrip.isLow(mood);
@@ -86,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   onStart: () => context.go(AppRoutes.assessment),
                 ),
                 // Hidden: no check-ins are saved yet, so it could only ever
-                // show zero. Unlocked by saved check-ins (Module 11).
+                // show zero. Unlocked by saved check-ins (Module 10).
                 if (Features.progress) ...[
                   const SizedBox(height: AppSpace.s30),
                   const StepLabel(

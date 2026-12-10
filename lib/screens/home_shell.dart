@@ -18,10 +18,10 @@ class HomeShell extends StatelessWidget {
   static const List<({int branch, NavItem item})> _tabs = [
     (branch: 0, item: (glyph: LineGlyphs.home, label: 'Home')),
     (branch: 1, item: (glyph: LineGlyphs.questions, label: 'Questions')),
-    // Hidden: only a "Coming soon" page. Unlocked by Therapy (Module 10).
+    // Hidden: only a "Coming soon" page. Unlocked by Therapy (Module 9).
     if (Features.therapy)
       (branch: 2, item: (glyph: LineGlyphs.therapy, label: 'Therapy')),
-    // Hidden: only a "Coming soon" page. Unlocked by Progress (Module 11).
+    // Hidden: only a "Coming soon" page. Unlocked by Progress (Module 10).
     if (Features.progress)
       (branch: 3, item: (glyph: LineGlyphs.progress, label: 'Progress')),
     (branch: 4, item: (glyph: LineGlyphs.you, label: 'You')),

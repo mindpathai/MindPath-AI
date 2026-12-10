@@ -60,7 +60,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
                   title: 'Keep or let go',
                   onBack: () => context.go(AppRoutes.home),
                   // Hidden: one sample item has nothing to skip to.
-                  // Unlocked by the real assessment (Module 4).
+                  // Unlocked by the real assessment (Module 5).
                   trailing: Features.assessmentEngine
                       ? TextButton(
                           onPressed: () {},
