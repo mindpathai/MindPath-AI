@@ -1,0 +1,3 @@
+# The IRT calibration records SHA-256 checksums of these scripts; keep them LF
+# everywhere so a fresh checkout on any OS reproduces the recorded checksums.
+ml/irt/*.py text eol=lf
