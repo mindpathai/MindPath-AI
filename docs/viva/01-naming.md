@@ -130,9 +130,15 @@ record:
   third condition alongside OCD and Hoarding Disorder.
 - It was **dropped from Long Proposal v3.0 onward**, which narrows the project to two
   conditions.
-- **Reason:** ⚠ *To be filled in by the team.* The reason is not written anywhere in
-  this repository or its history, and it should not be guessed. A panel that saw the
-  Short Proposal may ask.
+- **Reason: no public BDD dataset exists.** The project is built on publicly released
+  datasets: HINDER for Hoarding Disorder, which carries expert Clutter Image Ratings,
+  and a published Reddit corpus for OCD, whose labels come from distant supervision
+  rather than clinical assessment. No open dataset of either kind could be found for
+  Body Dysmorphic Disorder, so a BDD screening model could not have been trained or
+  evaluated. Keeping BDD in scope would have meant promising a channel the project had
+  no way to build, so the scope was narrowed to the two conditions the available data
+  actually supports.
+- This is a data-availability limit, not a clinical judgement about BDD.
 
 **4. `docs/ARCHITECTURE.md` now has two rows numbered 7. That is correct.** The
 FastAPI inference service is not a module of its own in the authoritative list. It is
