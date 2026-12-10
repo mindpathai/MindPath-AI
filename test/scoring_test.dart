@@ -325,6 +325,34 @@ void main() {
     );
 
     test(
+      'OCD: the OCI-OCD is checked against the OCI-4 from the same answers',
+      () {
+        // OCI-OCD items outside the OCI-4 answered 2, the OCI-4 items 0:
+        // OCI-OCD 22 (positive), OCI-4 0 (negative), so they clearly disagree.
+        final split = ScoreSheet.score(
+          oci,
+          _all(oci, 2, {1: 0, 7: 0, 13: 0, 3: 0, 8: 0, 11: 0, 18: 0}),
+        ).checkedPrimary;
+        expect(
+          (split.primary.zone, split.check!.zone),
+          (Zone.positive, Zone.negative),
+        );
+        expect(split.zone, Zone.inconclusive);
+
+        // Every item answered 2: both positive, so the OCI-OCD result stands.
+        final agree = ScoreSheet.score(oci, _all(oci, 2)).checkedPrimary;
+        expect((agree.primary.score, agree.check!.score), (30, 8));
+        expect(agree.zone, Zone.positive);
+      },
+    );
+
+    test('an instrument without a cross-check score stands alone', () {
+      final checked = ScoreSheet.score(sir, _all(sir, 2)).checkedPrimary;
+      expect(checked.check, isNull);
+      expect(checked.zone, checked.primary.zone);
+    });
+
+    test(
       'hoarding: the SI-R positive and the OCI-HD negative is inconclusive',
       () {
         final sirSheet = ScoreSheet.score(sir, _all(sir, 4));

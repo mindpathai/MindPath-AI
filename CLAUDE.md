@@ -28,8 +28,17 @@ still calling this a "Conversational" system, is out of date — flag it, do not
 There is no chatbot in P1. The chatbot is Module 12 and lands in P2 Final.
 
 ## How the system works — four independent evidence channels
-1. Questionnaire channel: adaptive, driven by Item Response Theory over OCI-R and
-   SI-R items. Stops after roughly 6-8 items instead of the full 18.
+1. Questionnaire channel: the full, validated OCI-R and SI-R, scored on device
+   against cut-off bands with an inconclusive zone (Module 5). No adaptation within
+   an instrument: there are no published IRT parameters for the OCI-R, both scales
+   are multidimensional, and the cut-offs are defined on full-scale sums. The OCD
+   score is the 15-item OCI-OCD, cross-checked against the OCI-4 scored from the same
+   answers. Hoarding uses the SI-R total, cross-checked against the OCI-HD.
+   Adaptation happens between instruments and in follow-up instead: which
+   instruments a user is given, which behavioural tasks follow, and which
+   self-support content is shown. IRT stays as future work: a mechanism that can be
+   demonstrated with clearly labelled uncalibrated parameters, and calibrated once
+   the app has its own response data. See docs/viva/05-assessment.md.
 2. Photographic channel (Hoarding only): a Vision Transformer rates a photo of the
    living space on the Clutter Image Rating scale, 1-9.
 3. Linguistic channel (optional): a transformer model maps free text to symptom
@@ -161,9 +170,9 @@ assets/data/dataset_summary.json for in-app display.
 
 Module 5, assessment and puzzle engine: encode OCI-R (18 items, six subscales) and
 SI-R (23 items, three subscales) as data; build the deterministic scoring engine (the
-scoring folder is empty — this is the single most important gap); build the IRT
-adaptive engine with maximum-information item selection and a standard-error stopping
-rule; build four instrumented behavioural tasks, each traceable to a validated
+scoring folder is empty — this is the single most important gap); route users
+between instruments and follow-up adaptively (within-instrument IRT was dropped, see
+docs/viva/05-assessment.md); build four instrumented behavioural tasks, each traceable to a validated
 construct; persist sessions to Firestore; remove the SAMPLE PREVIEW watermark only
 when the result screen shows real computed values.
 
@@ -212,5 +221,9 @@ cannot be run on puzzle timings unless something maps between them.
 - Text labels are distant supervision, not clinical assessment.
 - The text corpus has no train/test split yet.
 - Cohen's kappa has not been computed.
-- The OCI-R and SI-R scoring engine does not exist yet.
+- No real OCI-R or SI-R result may be shown yet. The scoring engine exists
+  (lib/scoring/), but no item text has been entered, and the structure and cut-offs
+  are not yet checked against the papers, so evidenceChecked is false for every
+  real result.
+- There is no IRT adaptive engine, and none is planned within an instrument.
 - Therapy, Progress, History and Chat screens are hidden behind feature flags.

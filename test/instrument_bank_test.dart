@@ -151,7 +151,7 @@ void main() {
       expect(oci.maxScore('oci_hd'), 12);
     });
 
-    test('has bands for OCI-OCD (12) and OCI-HD (6), none for the total', () {
+    test('has bands for OCI-OCD, OCI-HD and OCI-4, none for the total', () {
       final zones = {
         for (final band in oci.cutoffs)
           band.scope: (
@@ -163,11 +163,41 @@ void main() {
       expect(zones, {
         'oci_ocd': (11, (from: 12, to: 12), 13),
         'oci_hd': (5, (from: 6, to: 6), 7),
+        // "at or above 4": no inconclusive score.
+        'oci_4': (3, null, 4),
       });
-      for (final band in oci.cutoffs) {
-        expect(band.sources.single.reference, 'wootton2015');
-      }
+      expect(
+        {
+          for (final band in oci.cutoffs)
+            band.scope: band.sources.single.reference,
+        },
+        {
+          'oci_ocd': 'wootton2015',
+          'oci_hd': 'wootton2015',
+          'oci_4': 'abramovitch2021',
+        },
+      );
     });
+
+    test(
+      'scores the OCI-4 from OCI-R items 3, 8, 11 and 18 as a cross-check',
+      () {
+        expect(oci.itemsIn('oci_4').map((i) => i.number), [3, 8, 11, 18]);
+        expect(oci.itemsIn('oci_4').map((i) => i.subscaleId), [
+          'ordering',
+          'checking',
+          'washing',
+          'obsessing',
+        ]);
+        expect(oci.maxScore('oci_4'), 16);
+        expect(oci.crossCheckScore, 'oci_4');
+        // All four sit inside the OCI-OCD, so the full OCI-R covers them.
+        expect(
+          oci.itemsIn('oci_4').every(oci.itemsIn('oci_ocd').contains),
+          isTrue,
+        );
+      },
+    );
   });
 
   group('SI-R as encoded', () {
@@ -482,6 +512,57 @@ void main() {
         }
       },
     );
+
+    test('a composite of listed items adds up those items', () {
+      final structure = _structure()
+        ..['composites'] = [
+          {
+            'id': 'pick',
+            'name': 'Pick',
+            'items': [1, 3],
+            'status': 'paper',
+          },
+        ];
+      expect(
+        Instrument.fromJson(structure).itemsIn('pick').map((i) => i.number),
+        [1, 3],
+      );
+    });
+
+    test('a composite with both subscales and items, or an unknown item, '
+        'is rejected', () {
+      for (final bad in [
+        {
+          'id': 'x',
+          'name': 'x',
+          'subscales': ['a'],
+          'items': [1],
+          'status': 'paper',
+        },
+        {
+          'id': 'x',
+          'name': 'x',
+          'items': [1, 9],
+          'status': 'paper',
+        },
+      ]) {
+        expect(
+          () => Instrument.fromJson(_structure()..['composites'] = [bad]),
+          _rejected,
+        );
+      }
+    });
+
+    test('a cross-check score must be a second, real score', () {
+      expect(
+        () => Instrument.fromJson(_structure()..['crossCheckScore'] = 'total'),
+        _rejected,
+      );
+      expect(
+        () => Instrument.fromJson(_structure()..['crossCheckScore'] = 'nope'),
+        _rejected,
+      );
+    });
 
     test('a primary score that is not a score is rejected', () {
       expect(

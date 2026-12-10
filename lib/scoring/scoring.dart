@@ -105,6 +105,14 @@ class ScoreSheet {
 
   /// The score this instrument screens on, placed in its band.
   Screen get primary => screen(instrument.primaryScore);
+
+  /// [primary], checked against the instrument's own cross-check score
+  /// where it has one (the OCI-R's OCI-4, scored from the same answers).
+  CrossCheckedScreen get checkedPrimary =>
+      CrossCheckedScreen(primary, switch (instrument.crossCheckScore) {
+        final scope? => screen(scope),
+        null => null,
+      });
 }
 
 /// One score placed in its band.
@@ -128,14 +136,14 @@ class Screen {
       band.checked;
 }
 
-/// A screen checked against a second instrument that measures the same
-/// thing.
+/// A screen checked against a second score that measures the same thing.
 ///
 /// [primary] decides the result. [check] can only make it inconclusive: if
 /// the two clearly disagree (one in its positive zone, the other in its
 /// negative zone), the result is inconclusive. That is the channel-
-/// disagreement rule in CLAUDE.md, applied to two instruments. Used for
-/// hoarding: the SI-R total is primary, the OCI-R's OCI-HD is the check.
+/// disagreement rule in CLAUDE.md, applied to two scores. Used for:
+/// - hoarding: the SI-R total is primary, the OCI-R's OCI-HD is the check;
+/// - OCD: the OCI-OCD is primary, the OCI-4 (same answers) is the check.
 class CrossCheckedScreen {
   const CrossCheckedScreen(this.primary, this.check);
 

@@ -7,7 +7,8 @@
     "Structure only. Item text, instructions and response wording are in oci_r.text.json.",
     "Every fact has a status: \"paper\" = checked against the original paper, \"secondary\" = from another source named in \"source\", \"unverified\" = not yet checked.",
     "Team decision, 10 Dec 2026: OCD is screened on the 15-item OCI-OCD (cut-off 12, Wootton et al., 2015), not the 18-item total. A person with hoarding disorder and no OCD scores on the three hoarding items, so the 18-item total would read as mildly OCD-positive when they are not. The 18-item total is still computed but has no band, on purpose; Foa et al. (2002)'s 21 was set on it.",
-    "The 3-item OCI-HD (cut-off 6) is a cross-check on the SI-R, not the hoarding score."
+    "The 3-item OCI-HD (cut-off 6) is a cross-check on the SI-R, not the hoarding score.",
+    "Team decision, 10 Dec 2026: the OCI-4 is NOT used as a triage gate (sensitivity .75, validated only embedded in the OCI-R, samples primarily White American). The full OCI-R is always given, and the OCI-4 is scored from the same answers as a cross-check on the OCI-OCD: if they clearly disagree, the OCD result is inconclusive."
   ],
   "citation": {
     "text": "Foa, E. B., Huppert, J. D., Leiberg, S., Langner, R., Kichic, R., Hajcak, G., & Salkovskis, P. M. (2002). The Obsessive-Compulsive Inventory: Development and validation of a short version. Psychological Assessment, 14(4), 485-496.",
@@ -89,11 +90,20 @@
       "subscales": ["hoarding"],
       "status": "secondary",
       "source": "Wootton et al. (2015), read from PMC4530108: \"items measuring the HD symptoms (OCI-HD) and items excluding the hoarding symptoms (OCI-OCD)\". Defined by subscale, so it depends on our OCI-R subscale key, which is still unverified."
+    },
+    {
+      "id": "oci_4",
+      "name": "OCI-4",
+      "items": [3, 8, 11, 18],
+      "status": "secondary",
+      "source": "Abramovitch et al. (2021), read from the full text: \"four items from the OCI-R ... items 8 (checking), 3 (ordering), 11 (washing), and 18 (obsessing)\". In OCI-4 order: 1 ordering (3), 2 checking (8), 3 washing (11), 4 obsessing (18). Depends on our OCI-R item numbering, which the team must confirm; the team must also confirm the four items' wording matches the OCI-4 appendix when entering the OCI-R text."
     }
   ],
   "primaryScore": "oci_ocd",
+  "crossCheckScore": "oci_4",
   "references": {
-    "wootton2015": "Wootton, B. M., Diefenbach, G. J., Bragdon, L. B., Steketee, G., Frost, R. O., & Tolin, D. F. (2015). A contemporary psychometric evaluation of the Obsessive Compulsive Inventory - Revised (OCI-R). Psychological Assessment, 27(3), 874-882. doi:10.1037/pas0000075. Open access: PMC4530108."
+    "wootton2015": "Wootton, B. M., Diefenbach, G. J., Bragdon, L. B., Steketee, G., Frost, R. O., & Tolin, D. F. (2015). A contemporary psychometric evaluation of the Obsessive Compulsive Inventory - Revised (OCI-R). Psychological Assessment, 27(3), 874-882. doi:10.1037/pas0000075. Open access: PMC4530108.",
+    "abramovitch2021": "Abramovitch, A., Abramowitz, J. S., & McKay, D. (2021). The OCI-4: An ultra-brief screening scale for obsessive-compulsive disorder. Journal of Anxiety Disorders, 78, 102354. Full text read from the copy on iocdf.org on 10 Dec 2026."
   },
   "cutoffs": [
     {
@@ -121,6 +131,20 @@
           "reference": "wootton2015",
           "status": "unverified",
           "note": "\"a cutoff score of 6 provided the best balance between sensitivity and specificity (sensitivity, .92; specificity, .93)\". No >= or > given."
+        }
+      ]
+    },
+    {
+      "scope": "oci_4",
+      "negativeAtOrBelow": 3,
+      "positiveAtOrAbove": 4,
+      "sources": [
+        {
+          "value": 4,
+          "rule": "atOrAbove",
+          "reference": "abramovitch2021",
+          "status": "unverified",
+          "note": "\"Recommended total cutoff score is 4, with scores at or above this level indicating the likely presence of OCD.\" Sensitivity .75, specificity .84 (OCD vs non-clinical) and .71 (vs anxiety disorders). Validated only embedded in the full OCI-R; samples primarily White American."
         }
       ]
     }

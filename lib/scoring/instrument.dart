@@ -71,18 +71,26 @@ class Subscale {
 }
 
 /// A named score made of whole subscales, for example the OCI-R's 15-item
-/// OCI-OCD (every subscale except Hoarding).
+/// OCI-OCD (every subscale except Hoarding), or of listed items, for
+/// example the OCI-4 (OCI-R items 3, 8, 11 and 18).
 class Composite {
   const Composite({
     required this.id,
     required this.name,
-    required this.subscaleIds,
+    this.subscaleIds = const [],
+    this.itemNumbers = const [],
     required this.provenance,
   });
 
   final String id;
   final String name;
+
+  /// Whole subscales in this score; empty when it is defined by items.
   final List<String> subscaleIds;
+
+  /// Published item numbers in this score; empty when it is defined by
+  /// subscales.
+  final List<int> itemNumbers;
 
   /// Where the definition comes from.
   final Provenance provenance;
@@ -240,6 +248,7 @@ class Instrument {
     required this.reverseProvenance,
     required this.composites,
     required this.primaryScore,
+    this.crossCheckScore,
     required this.items,
     required this.cutoffs,
     required this.references,
@@ -267,6 +276,11 @@ class Instrument {
   /// The score this instrument screens on: [CutoffBand.total], a subscale
   /// id or a composite id.
   final String primaryScore;
+
+  /// A second score of this instrument that can make the primary result
+  /// inconclusive when the two clearly disagree, or null. For the OCI-R it
+  /// is the OCI-4, scored from the same answers.
+  final String? crossCheckScore;
 
   /// In published order.
   final List<Item> items;
@@ -441,17 +455,30 @@ class Instrument {
     final composites = <Composite>[];
     for (final c in s.optionalObjects('composites')) {
       final compositeId = c.string('id');
-      final parts = c.strings('subscales');
       final taken = [CutoffBand.total, ...subscales.map((sub) => sub.id)];
       if (taken.contains(compositeId) ||
           composites.any((other) => other.id == compositeId)) {
         throw InstrumentFormatException('$id: score id $compositeId is taken');
       }
-      if (parts.isEmpty ||
-          parts.toSet().length != parts.length ||
-          !parts.every((part) => subscales.any((sub) => sub.id == part))) {
+      // Either whole subscales or listed items, never both.
+      final bySubscale = c.raw['subscales'] != null;
+      if (bySubscale == (c.raw['items'] != null)) {
         throw InstrumentFormatException(
-          '$id: composite $compositeId has bad subscales',
+          '$id: composite $compositeId needs subscales or items, not both',
+        );
+      }
+      final parts = bySubscale ? c.strings('subscales') : const <String>[];
+      final itemNumbers = bySubscale ? const <int>[] : c.integers('items');
+      final members = bySubscale ? parts.length : itemNumbers.length;
+      final unique = bySubscale
+          ? parts.toSet().length == parts.length
+          : itemNumbers.toSet().length == itemNumbers.length;
+      final known = bySubscale
+          ? parts.every((part) => subscales.any((sub) => sub.id == part))
+          : itemNumbers.every(numbers.contains);
+      if (members == 0 || !unique || !known) {
+        throw InstrumentFormatException(
+          '$id: composite $compositeId has bad members',
         );
       }
       composites.add(
@@ -459,6 +486,7 @@ class Instrument {
           id: compositeId,
           name: c.string('name'),
           subscaleIds: parts,
+          itemNumbers: itemNumbers,
           provenance: c.provenance(),
         ),
       );
@@ -468,6 +496,14 @@ class Instrument {
     if (_itemsIn(primaryScore, items, composites) == null) {
       throw InstrumentFormatException(
         '$id: primaryScore $primaryScore is not a score',
+      );
+    }
+    final crossCheckScore = s.optionalString('crossCheckScore');
+    if (crossCheckScore != null &&
+        (crossCheckScore == primaryScore ||
+            _itemsIn(crossCheckScore, items, composites) == null)) {
+      throw InstrumentFormatException(
+        '$id: crossCheckScore $crossCheckScore is not a second score',
       );
     }
 
@@ -558,6 +594,7 @@ class Instrument {
       reverseProvenance: reverseJson.provenance(),
       composites: composites,
       primaryScore: primaryScore,
+      crossCheckScore: crossCheckScore,
       items: items,
       cutoffs: cutoffs,
       references: references,
@@ -576,14 +613,14 @@ List<Item>? _itemsIn(
   List<Composite> composites,
 ) {
   if (scope == CutoffBand.total) return items;
-  final parts = [
-    for (final composite in composites)
-      if (composite.id == scope) ...composite.subscaleIds,
-  ];
-  final subscaleIds = parts.isEmpty ? [scope] : parts;
+  final composite = composites.where((c) => c.id == scope).firstOrNull;
   final found = [
     for (final item in items)
-      if (subscaleIds.contains(item.subscaleId)) item,
+      if (composite == null
+          ? item.subscaleId == scope
+          : composite.subscaleIds.contains(item.subscaleId) ||
+                composite.itemNumbers.contains(item.number))
+        item,
   ];
   return found.isEmpty ? null : found;
 }

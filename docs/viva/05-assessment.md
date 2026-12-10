@@ -680,3 +680,132 @@ library, and checks for a table of discrimination and threshold parameters for a
 
 **A possible mixed outcome:** if the SI-R parameters turn out usable and the OCI-R
 still has none, only the SI-R could be adaptive. The OCI-R would stay full length.
+
+---
+
+## Stage 3: no adaptation within an instrument (10 Dec 2026)
+
+### What was decided
+
+**1. No IRT adaptive administration within an instrument.** Any one of these reasons
+would be enough; together they make a validated adaptive administration impossible
+with these scales:
+
+- **No IRT item parameters have been published for the OCI-R.** For the SI-R, the two
+  IRT studies could not be read (see "Before Stage 3").
+- **Both scales are multidimensional.** The SI-R has three factors and the OCI-OCD
+  covers five dimensions. Standard adaptive testing assumes one.
+- **The cut-off bands are defined on full-scale sums.** An answered subset, or an IRT
+  ability estimate, is not on that scale.
+
+**2. The OCI-4 is not used as a triage gate.** Three reasons, from the team, 10 Dec 2026:
+
+- **It would miss about 1 in 4 people with OCD.** Its sensitivity is .75, so roughly a
+  quarter of people with OCD would be screened out at step 1 and never reach the full
+  scale. This app exists to reach people who do not know they need help. Losing a
+  quarter of them to save fourteen questions is the wrong trade.
+- **It was never validated on its own.** The authors state it was validated only
+  embedded in the full OCI-R, and that it "remains to be seen whether the results …
+  generalize to situations in which the OCI-4 is administered as a stand-alone
+  instrument". A gate is exactly that untested use.
+- **Its samples do not match our users.** "The clinical samples were primarily White
+  Americans"; our users are in Pakistan.
+
+**3. Instead, on the OCD side:**
+
+- the **full OCI-R is always given**;
+- the **OCI-4 is scored from the same answers**, as a secondary indicator alongside the
+  OCI-OCD. This is its validated, embedded use, and costs no extra questions;
+- if the OCI-OCD and the OCI-4 clearly disagree, the OCD result is **inconclusive**,
+  like any other channel disagreement.
+
+**4. Hoarding stays on the full SI-R.** When the team has the full text of Sarvestani et
+al. (2025), the same test applies to the SI-R3 and SI-R9:
+
+- if a form's sensitivity is below about .90, it is not used as a gate either;
+- instead it is scored from the full SI-R answers, as a secondary indicator.
+
+### What was built
+
+| Part | Change |
+|---|---|
+| `oci_r.json` | The OCI-4 is defined as OCI-R items 3, 8, 11 and 18, with the band ≤ 3 / ≥ 4 from the paper's explicit "4 … at or above", and its sensitivity, specificity and limitations recorded. `crossCheckScore` is set to the OCI-4. |
+| `instrument.dart` | A composite can now be a list of items as well as whole subscales. An instrument can name a `crossCheckScore`. |
+| `scoring.dart` | `checkedPrimary` gives the primary result already checked against the instrument's own cross-check. For the OCI-R: the OCI-OCD, checked against the OCI-4. |
+| Tests | The OCI-4 items, band and source; item composites and their validation; an OCI-OCD-positive, OCI-4-negative answer pattern comes out inconclusive; an agreeing pattern keeps its result. 189 tests in total. |
+
+**Still for the team:** when entering the OCI-R text, confirm that items 3, 8, 11 and
+18 match the wording printed in the OCI-4 appendix. The OCI-4 is only the same scale
+if they do.
+
+### What this costs, stated plainly
+
+- **The OCI-4 is not independent evidence.** Its four items are 4 of the OCI-OCD's 15.
+  It is therefore used only to *withhold* a result, never to make one more confident.
+- **Some people with OCD will get "inconclusive".** The OCI-4 misses about a quarter of
+  OCD cases, so some people whose OCI-OCD is positive will have an OCI-4 below 4.
+  Their result becomes inconclusive rather than positive. How often this happens is
+  **unknown**: it depends on how the two scores move together, and no data on that
+  has been read. Inconclusive is never worded as reassurance, and the person still
+  sees the self-support route. It is still a real cost.
+
+### Where adaptation lives now
+
+The proposal promised adaptive administration. **We deliver adaptation between
+instruments and in follow-up, not within an instrument, because within-instrument
+adaptation cannot be done validly with these scales.** What adapts:
+
+1. **Which instruments a user is given**, so nobody answers all 41 items without a
+   reason.
+2. **Which behavioural tasks follow**, chosen by the questionnaire result.
+3. **Which self-support content and explanations are shown.**
+
+**None of these three is built yet.** They are the remaining Module 5 work and later
+stages. The questionnaire itself is now fixed and full length, which is what keeps it
+the validated instrument. IRT stays as future work. It can be demonstrated with
+clearly labelled uncalibrated parameters, and calibrated once the app has collected
+its own response data. A search for open item-level datasets that could support
+calibration sooner is under way.
+
+### Alternatives considered and why they were rejected
+
+| Alternative | Why not |
+|---|---|
+| IRT adaptive testing within the OCI-R or SI-R | No published parameters for the OCI-R; both scales multidimensional; cut-offs defined on full-scale sums. |
+| OCI-4 as a triage gate | Misses about 1 in 4 people with OCD; never validated stand-alone; samples mostly White American. |
+| Ignoring the OCI-4 entirely | It costs nothing to score from answers already given, and it is a published cross-check. |
+| Using the OCI-4 as extra evidence for a positive | It shares 4 of the OCI-OCD's 15 items, so it would count the same answers twice. |
+
+### Numbers a panel might ask for
+
+| Figure | Value | Where it comes from |
+|---|---|---|
+| OCI-4 items | OCI-R items 3 (ordering), 8 (checking), 11 (washing), 18 (obsessing) | Abramovitch et al. (2021) |
+| OCI-4 cut-off | "4 … at or above"; band ≤ 3 / ≥ 4 | same |
+| OCI-4 sensitivity / specificity | .75 / .84 (vs non-clinical), .71 (vs anxiety disorders) | same |
+| OCI-4 AUC | .86 (vs non-clinical), .76 (vs anxiety disorders) | same |
+| Items asked for OCD | 18, always | Team decision, 10 Dec 2026 |
+| Sensitivity threshold for using any short form as a gate | about .90 | Team decision, 10 Dec 2026 |
+| Tests | 189, all passing | `flutter test` |
+
+### The hardest question a panel could ask, and the honest answer
+
+**"Your proposal promised an adaptive, IRT-driven questionnaire. Where is it?"**
+
+We found it could not be done validly with these instruments:
+
+- there are no published IRT item parameters for the OCI-R;
+- both scales measure several things at once;
+- every published cut-off is for the full-length sum.
+
+An adaptive version would compare an estimate against a threshold it was never
+validated for, and the error would be invisible to the user. So the questionnaire
+stays the full, validated instrument. The adaptation moves to where it can be done
+honestly: which instruments a user gets, which tasks follow, and what support is
+shown. Those parts are not built yet. IRT remains future work, to be calibrated on
+the app's own data.
+
+**A likely follow-up: "Why not just use the 4-item short form to save time?"** It would
+miss about one in four people with OCD, it was never validated on its own, and it
+was validated mostly on White American samples. So we score it from the full answers
+as a cross-check instead.

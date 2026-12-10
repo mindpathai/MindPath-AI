@@ -57,6 +57,9 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 | OCI-OCD accuracy at 12 | sensitivity .82, specificity .83, AUC .91 | Wootton et al. (2015), PMC4530108 | from source |
 | OCI-HD accuracy at 6 | sensitivity .92, specificity .93, AUC .97 | same | from source |
 | Original 18-item OCI-R cut-off (not used) | 21 | Foa et al. (2002), as quoted by Wootton et al. (2015) | from source |
+| OCI-4 band (cross-check on the OCI-OCD) | negative ≤ 3, positive ≥ 4 (no inconclusive zone: stated "at or above") | `oci_r.json`; tested | from source (Abramovitch et al., 2021), **unverified** |
+| OCI-4 accuracy at 4 | sensitivity .75; specificity .84 (vs non-clinical), .71 (vs anxiety disorders); AUC .86 / .76 | Abramovitch et al. (2021), full text | from source |
+| Items asked for OCD | 18, always (no triage gate) | team decision, 10 Dec 2026 | — |
 | SI-R items and subscales | 23: Clutter 9, Difficulty Discarding 7, Acquisition 7 | `assets/instruments/si_r.json`; tested | trial protocols, **unverified** against the paper |
 | SI-R score ranges | total 0–92; Clutter 0–36; others 0–28 | `Instrument.maxScore`; tested | reproduced |
 | SI-R reverse-scored items | 2 (Acquisition), 4 (Difficulty Discarding) | `si_r.json`; tested | trial protocols, **unverified** |
@@ -86,9 +89,9 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 
 | Figure | Value | Reproduce with | Status |
 |---|---|---|---|
-| Automated tests | 183, all passing | `flutter test` | reproduced |
-| …of which item-bank tests | 38 | `flutter test test/instrument_bank_test.dart` | reproduced |
-| …of which scoring-engine tests | 18 | `flutter test test/scoring_test.dart` | reproduced |
+| Automated tests | 189, all passing | `flutter test` | reproduced |
+| …of which item-bank tests | 42 | `flutter test test/instrument_bank_test.dart` | reproduced |
+| …of which scoring-engine tests | 20 | `flutter test test/scoring_test.dart` | reproduced |
 | Deliberate bugs caught by the scoring tests | 2 of 2 (no reverse scoring; a boundary moved by one) | mutate `lib/scoring/scoring.dart`, run the tests, restore | reproduced |
 | Static analysis issues | 0 | `flutter analyze` | reproduced |
 
