@@ -130,8 +130,9 @@ void main() {
       expect(oci.timeFrame, 'past month');
     });
 
-    test('subscale membership and reverse scoring are flagged unverified', () {
-      expect(oci.subscaleProvenance.status, Evidence.unverified);
+    test('subscale membership and reverse scoring are not yet checked on the paper', () {
+      // Supported by three secondary sources, but not yet the paper.
+      expect(oci.subscaleProvenance.status, Evidence.secondary);
       expect(oci.reverseProvenance.status, Evidence.unverified);
       expect(
         oci.unverifiedFacts,

@@ -809,3 +809,216 @@ the app's own data.
 miss about one in four people with OCD, it was never validated on its own, and it
 was validated mostly on White American samples. So we score it from the full answers
 as a cross-check instead.
+
+---
+
+## Stage 3: OCI-R IRT calibration, for the demonstration only (10 Dec 2026)
+
+### What was built
+
+A graded response model (GRM) for the 18 OCI-R items, calibrated on **1,185 real
+respondents** from two openly licensed English-language datasets:
+
+- **Scholl et al. (2022)**, PLOS Biology, S2 Data: n = 795, CC BY 4.0;
+- **Henstridge et al.**, University of Edinburgh DataShare, doi:10.7488/ds/7661:
+  n = 390, CC BY 4.0.
+
+The datasets, their licences and checksums are documented in `docs/DATA.md`.
+
+| File | What it does |
+|---|---|
+| `ml/irt/fetch.py` | Downloads both datasets into `ml/data/irt/` (git-ignored) and checks each against a pinned SHA-256 |
+| `ml/irt/grm.py` | The model, fitted by marginal maximum likelihood (EM over 61 quadrature points). Edinburgh is a second group with its own mean and SD; Scholl fixes the scale at N(0, 1). Standard errors come from the observed information matrix |
+| `ml/irt/diagnostics.py` | Polychoric correlations, exploratory factor analysis (principal axis, promax), parallel analysis, S-X2 item fit, Yen's Q3 local dependence, reliability |
+| `ml/irt/calibrate.py` | Runs everything and writes the outputs, with provenance: datasets, licences, citations, date, script checksums, versions and the exact command |
+| `ml/irt/robustness_mendeley.py` | A separate check on the Mendeley n = 5,062 set, **never pooled** |
+| `ml/irt/output/oci_r_grm_parameters.json` | The parameters, with standard errors and attribution. Marked `"screening_use": false` |
+| `ml/irt/output/oci_r_calibration_diagnostics.json` | Every diagnostic below, item by item |
+
+Reproduce with:
+
+```
+python ml/irt/fetch.py && python ml/irt/calibrate.py --data ml/data/irt --out ml/irt/output --replications 100 --seed 20261210
+```
+
+The run is deterministic: a second run produced identical parameters.
+
+### What the parameters are for, and what they are not
+
+**They power the IRT demonstration only.** The screening result does not change: the
+full OCI-R, the sum score, the published bands. The cut-offs are defined on full-scale
+sums, and each subscale has only three items.
+
+**The separation is enforced in code, not just written down:**
+
+- **A screening zone can only come from the scoring engine.** `Screen` (the only type
+  that carries negative, inconclusive or positive) has a **private constructor**, so it
+  can only come from `ScoreSheet`, which sums a complete set of answers. No θ estimate
+  or predicted score can become a result.
+- **Tests fail if the separation weakens** (`test/screening_separation_test.dart`):
+  - the scoring library imports anything outside itself;
+  - any IRT parameter is bundled into the app;
+  - the parameters file stops saying it is for demonstration only, or loses its
+    attribution.
+
+### Is 1,185 respondents enough for 18 items with 5 categories? Checked, not assumed
+
+| Check | Result |
+|---|---|
+| Every response category used often enough | Yes. The rarest item-category cell (item 10, "extremely") has 33 responses; the median cell has 211 |
+| Parameter recovery: 100 simulated datasets of n = 1,185, generated from the fitted values, each refitted | 100 of 100 refitted |
+| Discriminations (a) | Typical error (RMSE) 0.09, worst 0.16, at most 7.6% of the value. Bias at most 0.03 |
+| Category boundaries (b) | Typical error 0.08. The worst is 0.35, for the most extreme boundary (item 1's top category, far out at b ≈ 4.4, where few people answer). Bias at most 0.03 |
+| Are the reported standard errors honest? | Yes. The spread of the recovered estimates matches the standard errors (ratio 0.98 for a, 1.00 for b) |
+
+**Answer: yes, for this model.** 1,185 respondents recover the parameters well. The
+least precise values are the top boundaries of rarely used "extremely" categories,
+and their larger standard errors say so.
+
+This recovery study assumes the model is true. Whether the model itself fits is the
+next section.
+
+### How well the model fits
+
+| Check | Result | What it means |
+|---|---|---|
+| Convergence | 183 EM iterations; information matrix positive definite (smallest eigenvalue 3.4) | A proper maximum; standard errors well defined |
+| Item fit (S-X2) | No item misfits at p < .01; largest RMSEA 0.017 | Each item behaves as the model expects |
+| Marginal reliability | 0.915 | High, but see local dependence below |
+| Edinburgh group vs Scholl | Mean +0.52 (SE 0.07), SD 1.06 (SE 0.05) | The sample that includes people with OCD sits half a standard deviation higher, as it should |
+| Each dataset fitted alone, compared with the pooled fit | Discriminations correlate .96 (Scholl) and .87 (Edinburgh, the smaller sample). Boundaries correlate .99 for both | The two samples tell the same story |
+| Robustness check, Mendeley n = 5,062 (not pooled) | Discriminations correlate .88, boundaries .98 | A different, multilingual population gives a similar picture |
+| **Local dependence (Q3)** | **Items in the same subscale: mean residual correlation 0.31. Items in different subscales: −0.09. 15 of the 18 same-subscale pairs are flagged; no cross-subscale pair is** | **The single-trait model is a simplification** |
+
+**The plain consequence.** The OCI-R has one strong general factor: the first
+eigenvalue is 5.6 times the second. But the three items within each subscale share more
+than the general trait. A one-trait model treats those three items as independent
+evidence. So it probably **overstates the discriminations and the precision** of a θ
+estimate, and the 0.915 reliability is an upper bound.
+
+The right model is a bifactor GRM: one general factor plus six subscale factors. That
+is the next step if IRT moves beyond a demonstration. For the demonstration, the
+one-trait GRM is acceptable, provided it is labelled for what it is.
+
+### The OCI-R subscale key, tested on real responses
+
+Two tests, run on the pooled data and on each dataset alone:
+
+1. **Item-rest:** each item must correlate more with the rest of its own keyed subscale
+   than with any other subscale's total.
+2. **Factor analysis:** six factors, principal axis on polychoric correlations, promax
+   rotation. Each item's largest loading must fall on its keyed subscale's factor, and
+   the six subscales must land on six different factors.
+
+| Data | Item-rest agrees | Factor analysis agrees | Six subscales on six distinct factors |
+|---|---|---|---|
+| Pooled, n = 1,185 | 18 of 18 | 18 of 18 | Yes |
+| Edinburgh, n = 390 | 18 of 18 | 18 of 18 | Yes |
+| Scholl, n = 795 | 17 of 18 | 16 of 18 | Yes |
+
+**The two exceptions,** both in the Scholl community sample only:
+
+- **Item 1 (hoarding):** agrees by item-rest (.43 against .42 for obsessing), but loads
+  weakly in the factor analysis.
+- **Item 2 (checking):** correlates slightly more with ordering (.44) than with the
+  rest of checking (.40).
+
+With only two other items per subscale, these comparisons are noisy, and both items
+agree in the pooled and Edinburgh data.
+
+**Conclusion.** This is a third, independent, empirical check of the key, and it is
+much stronger than the other two. The OCI-R subscale key is now marked `secondary`
+in `oci_r.json`, supported by:
+
+- the OCI-4 paper (4 items);
+- the Edinburgh data dictionary (18 items);
+- this factor analysis (18 items).
+
+It is still **not** `paper`. The team must check it against Foa et al. (2002) before
+it counts as verified.
+
+### Hoarding stays non-adaptive: where we looked
+
+No open item-level SI-R data was found anywhere. If a panel asks "did you look?",
+these were searched on 10 Dec 2026:
+
+| Where | How | Found |
+|---|---|---|
+| PubMed | NCBI E-utilities: `"Saving Inventory" AND ("item response" OR Rasch OR "graded response")`; `hoarding AND ("item response theory" OR Rasch OR "computerized adaptive")` | Two IRT studies (Sarvestani et al., 2025; Timpano et al., 2023); no data |
+| DataCite (indexes Zenodo, figshare, Mendeley Data, Dryad, many university repositories) | API search for datasets: `"Saving Inventory"`, `"SI-R" hoarding` | Nothing relevant |
+| Zenodo | API: `"Saving Inventory"` | Nothing |
+| Harvard Dataverse | API: `"Saving Inventory"` | Nothing |
+| figshare | API: `"Saving Inventory"`, `"Saving Inventory-Revised"`, `hoarding SI-R` | Papers only, plus one summary table from a COVID-19 hoarding study; no item data |
+| Item Response Warehouse (Stanford) | Full catalogue searched for "hoard" and "saving inventory" | No SI-R dataset (it has six OCI-R ones) |
+| OSF | Web search only; OSF's own search API returned nothing usable | Nothing |
+| Kaggle | Web search | Nothing |
+| Papers' data-availability statements | Kellman-McFarlane et al. 2019 (PMC full text), Wilson et al. 2023 (repository PDF) | No data offered |
+| | Sarvestani et al. 2025, Timpano et al. 2023 | Full text not accessible |
+
+So the hoarding side stays non-adaptive. That is now an evidenced finding, not an
+assumption.
+
+### What "inconclusive" now says in the app
+
+The app had no result wording before this step. It is now in
+`lib/scoring/result_wording.dart`, used for every result, and tested. Holding a
+positive OCI-OCD back to inconclusive is only acceptable if inconclusive is not a dead
+end, so it reads:
+
+> **We could not call this result**
+>
+> Your answers fall in a range where the published research does not agree, so
+> MindPath AI will not say whether they point to OCD or not. This does not rule anything
+> out. If you are worried about how you feel, please speak to a doctor, psychologist or
+> counsellor. This is a preliminary screening, not a medical diagnosis.
+
+When two measures disagree (for example the OCI-OCD and the OCI-4), the first sentence
+becomes: "Two measures taken from your answers point in different directions, so …".
+
+The tests require every inconclusive message to say:
+
+- it could not be called;
+- it does not rule anything out;
+- to speak to a doctor, psychologist or counsellor.
+
+They also forbid "try again" and "later". The negative message says "this does not
+rule anything out" too, so no result ever reads as reassurance.
+
+### Alternatives considered and why they were rejected
+
+| Alternative | Why not |
+|---|---|
+| Pooling the Mendeley n = 5,062 set into the calibration | 13 survey languages, physically active adults, and an unexplained "_M" suffix. Used only as a robustness check |
+| Using the Chinese, French and Italian datasets | Translations of the OCI-R; their parameters need not carry over to the English version |
+| Installing R and `mirt`, or a Python IRT package | R is not installed, and no IRT package is pinned in the repo. A hand-written estimator is checked by the recovery study instead: it recovers known parameters, and its standard errors match the observed spread |
+| A bifactor model now | The right next step, but it was out of scope for a demonstration-only calibration. The one-trait model's limits are reported above instead |
+| Using the calibrated parameters for screening | The bands are defined on full-scale sums; the model is a simplification; the samples are not our users. Blocked in code |
+
+### Numbers a panel might ask for
+
+| Figure | Value | Where it comes from |
+|---|---|---|
+| Calibration sample | 1,185 (Scholl 795, Edinburgh 390) | `ml/irt/output/oci_r_grm_parameters.json` |
+| Discriminations a | 0.91 to 2.36 (largest SE 0.15) | same |
+| Category boundaries b | −1.58 to 4.36 (largest SE 0.33) | same |
+| Marginal reliability | 0.915 (an upper bound; see local dependence) | `oci_r_calibration_diagnostics.json` |
+| Recovery, 100 replications | a: RMSE median 0.09, max 0.16; b: median 0.08, max 0.35 | same |
+| Q3, same-subscale vs cross-subscale | 0.31 vs −0.09 | same |
+| Subscale key agreement (pooled) | 18 of 18 on both tests | same |
+| Mendeley robustness correlation | a .88, b .98 | `ml/irt/output/robustness_mendeley.json` |
+| Tests | 198 in total, all passing | `flutter test` |
+
+### The hardest question a panel could ask, and the honest answer
+
+**"You wrote your own IRT estimator. Why should we trust it?"**
+
+- **It recovers known values.** We simulated 100 datasets from known parameters, at
+  our exact sample size, and it got them back with small error and almost no bias.
+- **Its error bars are honest.** The standard errors it reports match how much the
+  estimates actually vary across those 100 runs.
+- **It agrees with itself across samples.** Fitting each dataset separately, and a
+  third independent dataset of 5,062 people, gives very similar parameters.
+
+**What it does not prove:** that the model is right. Local dependence shows the OCI-R
+is not a single trait. That is why these parameters drive a labelled demonstration and
+never a screening result, and the code enforces that.

@@ -10,6 +10,7 @@ data carries a clinical diagnosis of the people involved.
 
 - [OCD text data](#ocd-text-data) - Reddit corpora for the OCD text model
 - [Hoarding image data (HINDER)](#hoarding-image-data-hinder) - clutter photos for the hoarding image model
+- [OCI-R item-level response data (IRT demonstration)](#oci-r-item-level-response-data-irt-demonstration) - open OCI-R answers for the IRT demonstration
 - [Dataset inventory](#dataset-inventory) - every file under `ml/data/`
 
 ## OCD text data
@@ -562,6 +563,91 @@ and were deleted after extraction. The analysis is deterministic (sample grids u
 42) and takes about 20 seconds with 8 worker processes. The split script reads
 `ml/eda/output/manifest.csv`; the validation script reads `ml/splits/hinder_split.csv`.
 Both are deterministic: re-running them produces byte-identical CSVs.
+
+## OCI-R item-level response data (IRT demonstration)
+
+Openly licensed, item-by-item OCI-R answers, used **only** to calibrate the
+graded response model behind the IRT demonstration (Module 5), and to test the
+encoded OCI-R subscale key against real responses. These data are **never** used to
+produce a screening result. The app screens on the full OCI-R sum score, placed in
+its published cut-off band. Results and diagnostics are in `docs/viva/05-assessment.md`
+and `ml/irt/output/`.
+
+### Sources
+
+| File in `ml/data/irt/` | Dataset | Licence | People | Use |
+|---|---|---|---|---|
+| `scholl2022_S2_Data.csv` | Scholl, J., Trier, H. A., Rushworth, M. F. S., & Kolling, N. (2022). The effect of apathy and compulsivity on planning and stopping in sequential decision-making. *PLOS Biology*, 20(3), e3001566. S2 Data ("raw questionnaire answers"). | CC BY 4.0 | 795 | Calibration |
+| `henstridge2022_open_data.csv` (+ `_data_dictionary.csv`) | Henstridge et al. *Associations between obsessive-compulsive disorder, early life stress, psychological variables and treatment resistance* [dataset]. University of Edinburgh DataShare, doi:10.7488/ds/7661. | CC BY 4.0 | 390 | Calibration |
+| `mendeley_rw8g277bv6_study2.xlsx` | Szabo, A., & Granziol, U. (2026). *Second-by-Second Sensitivity Analysis of Response Time in Online Psychological Research* [dataset]. Mendeley Data, doi:10.17632/rw8g277bv6, Study 2. | CC BY 4.0 | 5,062 | Robustness check only, never pooled |
+
+**Why these and not others.** They are the only English-language, item-level OCI-R
+datasets found under an open licence that allows reuse.
+
+- **The Mendeley set** is held back to a check because its respondents are physically
+  active adults in 13 survey languages, and its `OCI_M_1..18` columns are not explained.
+- **Datasets that were found but not used:**
+  - Chinese (Ding et al., 2025), French (Novara et al., 2019) and Italian (Bottesi et
+    al., 2019) translations;
+  - Cassidy & Freeston (2024): non-commercial licence, and a modified 23-item version;
+  - two OSF deposits with no licence attached;
+  - Scholl et al.'s own OSF project, which also has no licence. That is why the
+    CC BY 4.0 PLOS supplementary file is used instead.
+
+**Samples.**
+
+- **Scholl et al.:** online Prolific participants who passed the authors' quality
+  checks. 2 missing answers.
+- **Edinburgh:** an online survey, May–July 2022, of people with and without OCD:
+  - 90 said they had been diagnosed;
+  - 112 said they had OCD but were not diagnosed;
+  - 188 said they did not have OCD.
+
+  57 missing answers. Diagnosis is self-reported, not clinically confirmed.
+- **Both:** answers are 0–4 on all 18 items. No case was removed, and missing answers
+  are skipped item by item, not imputed.
+
+### Checks
+
+Each file is pinned to a SHA-256 in `ml/irt/fetch.py` and checked again by
+`ml/irt/calibrate.py` before use:
+
+| File | SHA-256 |
+|---|---|
+| `scholl2022_S2_Data.csv` | `605eb73408f325f6757bd5792cfdc7a73e76eccec92ecbbc433fd86bb9f4f7e1` |
+| `henstridge2022_open_data.csv` | `2412a0734fa769734896f055c9dcaeaae5a807ade9524f11e3d82d08887f7e54` |
+| `henstridge2022_data_dictionary.csv` | `13bb58dc15b68ebe699ecae2cd8f629f67885c5ea243da8e462942951976d561` |
+| `mendeley_rw8g277bv6_study2.xlsx` | `b8146acd18607953837dc047e7f15fdeb70a25de5b4d256aea2390ca677bb21c` |
+
+### Known limitations
+
+- **The samples are not the app's users.** They are online, English-language samples;
+  where the participants lived was not checked, and nothing suggests they include
+  people in Pakistan.
+- **Mostly community samples.** Only the Edinburgh set includes many people with OCD,
+  and their OCD status is self-reported.
+- **The OCI-R measures six related symptom areas, not one.** A single-trait model is a
+  simplification; see the local-dependence results in `docs/viva/05-assessment.md`.
+
+### Attribution
+
+CC BY 4.0 requires attribution. Wherever the calibrated parameters appear (in
+`ml/irt/output/oci_r_grm_parameters.json`, the viva notes, and any app screen that
+uses the IRT demonstration), cite Scholl et al. (2022) and Henstridge et al.
+(doi:10.7488/ds/7661). The parameters file carries this attribution, and a test checks
+it.
+
+### Rebuilding
+
+```
+python ml/irt/fetch.py --out ml/data/irt                  # downloads and verifies both files
+python ml/irt/calibrate.py --data ml/data/irt --out ml/irt/output --replications 100
+python ml/irt/fetch.py --out ml/data/irt --with-mendeley  # optional robustness check
+python ml/irt/robustness_mendeley.py
+```
+
+The calibration is deterministic (seed 20261210) and takes about 20 minutes, most of it
+the 100-replication parameter-recovery study.
 
 ## Dataset inventory
 

@@ -76,6 +76,23 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 | SI-R total for all-zero / all-4 answers | 8 / 84 (items 2 and 4 reversed) | `test/scoring_test.dart` | reproduced |
 | Real results currently presentable | 0 (`evidenceChecked` is false for all) | `test/scoring_test.dart` | reproduced |
 
+## OCI-R IRT calibration (demonstration only), Module 5
+
+Never used for a screening result. Datasets: Scholl et al. (2022), PLOS Biology, CC BY 4.0; Henstridge et al., doi:10.7488/ds/7661, CC BY 4.0.
+
+| Figure | Value | Reproduce with | Status |
+|---|---|---|---|
+| Calibration sample | 1,185 (Scholl 795, Edinburgh 390) | `python ml/irt/fetch.py && python ml/irt/calibrate.py` | reproduced (two identical runs) |
+| Discriminations a / boundaries b | a 0.91–2.36; b −1.58 to 4.36 | `ml/irt/output/oci_r_grm_parameters.json` | reproduced |
+| Rarest item-category cell | 33 responses (item 10, "extremely"); median cell 211 | `oci_r_calibration_diagnostics.json` → `category_counts` | reproduced |
+| Parameter recovery, 100 × n = 1,185 | a RMSE median 0.09 (max 0.16); b RMSE median 0.08 (max 0.35, item 1 top boundary) | same → `recovery` | reproduced |
+| Marginal reliability | 0.915 (upper bound) | same → `fit` | reproduced |
+| Edinburgh group vs Scholl | mean +0.52 (SE 0.07), SD 1.06 | same → `fit` | reproduced |
+| Local dependence, Q3 | same-subscale mean 0.31 vs cross-subscale −0.09; 15 of 18 same-subscale pairs flagged | same → `local_dependence` | reproduced |
+| Item misfit (S-X2, p < .01) | none; largest RMSEA 0.017 | same → `item_fit` | reproduced |
+| OCI-R subscale key vs real data (pooled) | 18 of 18 (item-rest), 18 of 18 (factor analysis) | same → `key_check` | reproduced |
+| Mendeley robustness check (n = 5,062, not pooled) | a r = .88, b r = .98 | `python ml/irt/robustness_mendeley.py` | reproduced |
+
 ## Repository and naming
 
 | Figure | Value | Reproduce with | Status |
@@ -89,7 +106,7 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 
 | Figure | Value | Reproduce with | Status |
 |---|---|---|---|
-| Automated tests | 189, all passing | `flutter test` | reproduced |
+| Automated tests | 198, all passing | `flutter test` | reproduced |
 | …of which item-bank tests | 42 | `flutter test test/instrument_bank_test.dart` | reproduced |
 | …of which scoring-engine tests | 20 | `flutter test test/scoring_test.dart` | reproduced |
 | Deliberate bugs caught by the scoring tests | 2 of 2 (no reverse scoring; a boundary moved by one) | mutate `lib/scoring/scoring.dart`, run the tests, restore | reproduced |
