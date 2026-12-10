@@ -155,3 +155,47 @@ Three of the eight commit messages are "read.md file updated", "… again", "…
 AGAIN". If a panel reads the history, that will not look professional. It can only
 be fixed by rewriting public history, which is not recommended; better commit
 messages from now on are enough.
+
+---
+
+## Recovery, 10 Dec 2026
+
+**What happened.** The project was lost from the local machine and restored from
+GitHub (`github.com/mindpathai/MindPath-AI`). The datasets are git-ignored and so were
+not on GitHub; they were restored separately into `ml/data/`, in the layout the
+scripts require (`hinder-2018/`, `hinder-2025/`, `reddit_mental_health/`,
+`extras/reddit_mental_health_posts/`). The Hugging Face corpus was fetched again with
+`ml/scripts/download_extras.py`.
+
+**What was verified, and how.**
+
+| Check | Result | How |
+|---|---|---|
+| HINDER analysis reproduces | `summary.json`, `manifest.csv` and `near_duplicate_pairs.csv` **byte-identical** to the committed files: 1,800 HINDER-2025 images (200 per CIR level), 1,323 HINDER-2018, threshold 8 | `python ml/eda/hinder_eda.py --out <scratch>`, then `cmp` against `ml/eda/output/` |
+| HINDER split reproduces | `hinder_split.csv` byte-identical (1,323 test / 659 train) | `python ml/scripts/make_hinder_split.py --out <scratch>`, then `cmp` |
+| OCD corpora reproduce | 48,786 (2-class) / 16,000 (sample) / 73,179 (3-class), 24,393 per class, matching `docs/DATA.md`. The copies now in `ml/data/` are byte-identical to an independent rebuild. | `python ml/scripts/prepare_ocd_corpus.py`; label counts read back with pandas |
+| Firebase config restored | `android/app/google-services.json` re-downloaded from Firebase project `mindpath-ai-90ebe`; `project_id` in the file confirmed. Git-ignored, not committed. | `git check-ignore -v android/app/google-services.json` |
+| Tests | `flutter test`: 125 passed, 0 failed, 0 skipped, across 7 files | `flutter test --reporter json` |
+| Static analysis | `flutter analyze`: no issues | `flutter analyze` |
+| Runs on a phone | The app runs on a physical Android device (Samsung SM A075F, Android 17). **Reported by the team**; the device was seen by `flutter devices`, but the run itself was not repeated while writing this note. | `flutter run -d <device>` |
+
+**Changed since the snapshot above.**
+
+- The OCD corpora and `google-services.json` are back. The "not on disk" corpus row
+  and point 1 of section 3 no longer apply.
+- `.gitignore` now also covers `android/build/` and `.env.*` variants. The Gradle
+  report `android/build/reports/problems/problems-report.html`, tracked since the
+  initial commit, is no longer tracked (commit `3a9f0b9`). It stays in public history,
+  and contains no local paths or keys.
+- The new `CLAUDE.md` and this file are committed and pushed (`e3c9e35`, `dacf54e`).
+- Commits from this machine use the repository-local identity
+  "MindPath AI <mindpath.ai@gmail.com>", the same as the earlier history.
+
+**Still outstanding.**
+
+1. **`ml/data/reddit_mental_health/suicidewatch_pre_features_tfidf_256.csv` is
+   missing.** It is the crisis class in `ml/scripts/download_datasets.py`. The OCD
+   corpora do not use it, so nothing above is affected, but any crisis-language work
+   will need it. `docs/DATA.md` still says "11 of 11".
+2. **Module renumbering.** Every module reference in code and docs still uses the old
+   scheme (see section 2); none matches the authoritative table in `CLAUDE.md`.
