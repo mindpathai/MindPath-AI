@@ -10,7 +10,7 @@
     "The bands are for adults of any age. Kellman-McFarlane et al. (2019) found the best cut-off varies with age; the app does not collect age, so this is an approximation (see docs/viva/05-assessment.md).",
     "Known limitation of the instrument: Wilson et al. (2023) confirm the three-factor structure but suggest item wording could be improved. We do not change any wording.",
     "Cut-offs are bands, not single thresholds. Each source keeps its own value and its own rule (at or above / above / unstated). A score is negative only where every source calls it negative, positive only where every source calls it positive, and inconclusive in between. The two boundaries are derived from the sources; the reader rejects the file if the stated boundaries do not match.",
-    "Team decision, 10 Dec 2026: a cut-off value with no identifiable source is not used. 40 and 42 were dropped from the total band for that reason. Bare cut-offs are read both ways (the cautious reading).",
+    "Team decision, 10 Dec 2026: a cut-off value with no identifiable source is not used. 40 and 42 were dropped from the total band for that reason. Bare cut-offs are read both ways (the cautious reading). The IOCDF sheet's values are kept on record but excluded for the same reason: no primary source.",
     "Hoarding is screened on the SI-R total. The OCI-R's OCI-HD is a cross-check only: if the two clearly disagree, hoarding is reported as inconclusive (see docs/viva/05-assessment.md)."
   ],
   "citation": {
@@ -68,7 +68,7 @@
   "references": {
     "tolin2011": "Tolin, D. F., Meunier, S. A., Frost, R. O., & Steketee, G. (2011). Hoarding among patients seeking treatment for anxiety disorders. Journal of Anxiety Disorders, 25, 43-48. doi:10.1016/j.janxdis.2010.08.001",
     "kellman2019": "Kellman-McFarlane, K., Stewart, B., Woody, S., Ayers, C., Dozier, M., Frost, R. O., Grisham, J., Isemann, S., Steketee, G., Tolin, D. F., & Welsted, A. (2019). Saving Inventory - Revised: Psychometric performance across the lifespan. Journal of Affective Disorders, 252, 358-364. doi:10.1016/j.jad.2019.04.007. Open access: PMC7294600.",
-    "iocdf_sheet": "International OCD Foundation (IOCDF), SI-R scoring sheet. Reported by the team on 10 Dec 2026; exact document, date and URL still to be recorded.",
+    "iocdf_sheet": "International OCD Foundation (IOCDF), SI-R scoring sheet. Only found as a handout reproduced on a slide-sharing site; not located on iocdf.org. Recorded, not used.",
     "wilson2023": "Wilson, L. A., Scarfo, J., Suleyman, E., Rehm, I. C., & Baldwin, P. A. (2023). A latent factor approach to the Saving Inventory - Revised: Congeneric evaluation of construct and content validity. Journal of Affective Disorders, 323, 689-697. doi:10.1016/j.jad.2022.12.013. PMID 36526114."
   },
   "cutoffs": [
@@ -95,7 +95,7 @@
     },
     {
       "scope": "clutter",
-      "negativeAtOrBelow": 15,
+      "negativeAtOrBelow": 16,
       "positiveAtOrAbove": 18,
       "sources": [
         {
@@ -103,7 +103,8 @@
           "rule": "above",
           "reference": "iocdf_sheet",
           "status": "unverified",
-          "note": "Written '> 15' on the sheet."
+          "note": "Written '> 15' on the sheet.",
+          "excluded": "Not a primary source. The copy the team found was a handout reproduced on a slide-sharing site (team decision, 10 Dec 2026). Reinstate only if the sheet is found on iocdf.org with a document title and date: delete this field and recompute the band."
         },
         {
           "value": 17,
@@ -131,7 +132,8 @@
           "rule": "above",
           "reference": "iocdf_sheet",
           "status": "unverified",
-          "note": "Written '> 13' on the sheet."
+          "note": "Written '> 13' on the sheet.",
+          "excluded": "Not a primary source. The copy the team found was a handout reproduced on a slide-sharing site (team decision, 10 Dec 2026). Reinstate only if the sheet is found on iocdf.org with a document title and date: delete this field and recompute the band."
         },
         {
           "value": 14,
@@ -152,14 +154,15 @@
     {
       "scope": "acquisition",
       "negativeAtOrBelow": 8,
-      "positiveAtOrAbove": 14,
+      "positiveAtOrAbove": 12,
       "sources": [
         {
           "value": 13,
           "rule": "above",
           "reference": "iocdf_sheet",
           "status": "unverified",
-          "note": "Written '> 13' on the sheet."
+          "note": "Written '> 13' on the sheet.",
+          "excluded": "Not a primary source. The copy the team found was a handout reproduced on a slide-sharing site (team decision, 10 Dec 2026). Reinstate only if the sheet is found on iocdf.org with a document title and date: delete this field and recompute the band."
         },
         {
           "value": 9,

@@ -211,9 +211,9 @@ void main() {
       };
       expect(zones, {
         CutoffBand.total: (38, (from: 39, to: 41), 42),
-        'clutter': (15, (from: 16, to: 17), 18),
+        'clutter': (16, (from: 17, to: 17), 18),
         'difficulty_discarding': (12, (from: 13, to: 14), 15),
-        'acquisition': (8, (from: 9, to: 13), 14),
+        'acquisition': (8, (from: 9, to: 11), 12),
       });
     });
 
@@ -234,9 +234,25 @@ void main() {
       final acquisition = sir.cutoffs.singleWhere(
         (b) => b.scope == 'acquisition',
       );
-      // The sheet's "> 13" makes 13 negative, so 14 is the first score
-      // every source calls positive.
-      expect(acquisition.upperSources.single.reference, 'iocdf_sheet');
+      // A bare 11 may mean "above 11", so 12 is the first score every
+      // source in use calls positive.
+      expect(acquisition.upperSources.single.reference, 'kellman2019');
+    });
+
+    test('the IOCDF sheet is kept on record but shapes no band', () {
+      // The sheet gave subscale cut-offs only, never a total.
+      for (final band in sir.cutoffs.where(
+        (b) => b.scope != CutoffBand.total,
+      )) {
+        final iocdf = band.sources.where((s) => s.reference == 'iocdf_sheet');
+        expect(iocdf, hasLength(1), reason: band.scope);
+        expect(iocdf.single.used, isFalse, reason: band.scope);
+        expect(
+          band.usedSources.map((s) => s.reference),
+          unorderedEquals(['tolin2011', 'kellman2019']),
+          reason: band.scope,
+        );
+      }
     });
 
     test('every cut-off source is cited and none is yet checked', () {
@@ -373,6 +389,28 @@ void main() {
         _structure(cutoffs: [band(CutoffBand.total, 4, 5, rule: 'atOrAbove')]),
       ).cutoffs.single;
       expect(total.inconclusive, isNull);
+    });
+
+    test('an excluded source is recorded but does not move the band', () {
+      final structure = _structure(cutoffs: [band(CutoffBand.total, 4, 6)]);
+      final sources = (structure['cutoffs']! as List).single['sources'] as List;
+      sources.add({
+        'value': 1,
+        'rule': 'atOrAbove',
+        'reference': 'r',
+        'status': 'paper',
+        'excluded': 'Not a primary source',
+      });
+      final total = Instrument.fromJson(structure).cutoffs.single;
+      expect(total.sources, hasLength(2));
+      expect((total.negativeAtOrBelow, total.positiveAtOrAbove), (4, 6));
+    });
+
+    test('a band with every source excluded is rejected', () {
+      final structure = _structure(cutoffs: [band(CutoffBand.total, 4, 6)]);
+      final sources = (structure['cutoffs']! as List).single['sources'] as List;
+      (sources.single as Map)['excluded'] = 'Not a primary source';
+      expect(() => Instrument.fromJson(structure), _rejected);
     });
 
     test('a band that does not follow from its sources is rejected', () {

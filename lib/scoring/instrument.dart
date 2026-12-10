@@ -142,6 +142,7 @@ class CutoffSource {
     required this.reference,
     required this.status,
     required this.note,
+    this.excluded,
   });
 
   final int value;
@@ -151,6 +152,12 @@ class CutoffSource {
   final String reference;
   final Evidence status;
   final String? note;
+
+  /// Why this source is kept on record but not used, or null if it is used.
+  /// An excluded source never shapes its band.
+  final String? excluded;
+
+  bool get used => excluded == null;
 
   /// The lowest score this source might call positive.
   int get earliestPositive => rule == CutoffRule.above ? value + 1 : value;
@@ -181,7 +188,15 @@ class CutoffBand {
   final String scope;
   final int negativeAtOrBelow;
   final int positiveAtOrAbove;
+
+  /// Every source on record, including any excluded ones.
   final List<CutoffSource> sources;
+
+  /// The sources the band is built from.
+  List<CutoffSource> get usedSources => [
+    for (final s in sources)
+      if (s.used) s,
+  ];
 
   /// The scores reported as inconclusive, or null where the sources agree
   /// closely enough to leave no gap.
@@ -192,18 +207,19 @@ class CutoffBand {
 
   /// The sources that set the negative boundary.
   List<CutoffSource> get lowerSources => [
-    for (final s in sources)
+    for (final s in usedSources)
       if (s.earliestPositive == negativeAtOrBelow + 1) s,
   ];
 
   /// The sources that set the positive boundary.
   List<CutoffSource> get upperSources => [
-    for (final s in sources)
+    for (final s in usedSources)
       if (s.certainPositive == positiveAtOrAbove) s,
   ];
 
-  /// Every source has been checked against its paper.
-  bool get checked => sources.every((s) => s.status == Evidence.paper);
+  /// Every source the band is built from has been checked against its
+  /// paper.
+  bool get checked => usedSources.every((s) => s.status == Evidence.paper);
 }
 
 class Instrument {
@@ -477,10 +493,17 @@ class Instrument {
             reference: src.string('reference'),
             status: src.provenance().status,
             note: src.optionalString('note'),
+            excluded: src.optionalString('excluded'),
           ),
       ];
-      if (sources.isEmpty) {
-        throw InstrumentFormatException('$id: cut-off $scope has no sources');
+      final used = [
+        for (final src in sources)
+          if (src.used) src,
+      ];
+      if (used.isEmpty) {
+        throw InstrumentFormatException(
+          '$id: cut-off $scope has no sources in use',
+        );
       }
       for (final src in sources) {
         if (!references.containsKey(src.reference)) {
@@ -492,10 +515,8 @@ class Instrument {
       // The zones follow from the sources; the file states them too, so a
       // reader can see them, and must agree.
       final negative =
-          sources.map((src) => src.earliestPositive).reduce(math.min) - 1;
-      final positive = sources
-          .map((src) => src.certainPositive)
-          .reduce(math.max);
+          used.map((src) => src.earliestPositive).reduce(math.min) - 1;
+      final positive = used.map((src) => src.certainPositive).reduce(math.max);
       if (c.integer('negativeAtOrBelow') != negative ||
           c.integer('positiveAtOrAbove') != positive) {
         throw InstrumentFormatException(

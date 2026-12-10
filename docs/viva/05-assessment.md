@@ -90,9 +90,9 @@ checked against its paper. These are the current values, not final ones.
 | Scale (range) | Sources: value and rule | Negative | Inconclusive | Positive |
 |---|---|---|---|---|
 | Total (0–92) | Kellman-McFarlane 2019: 39, "≥" · Tolin 2011: 41, bare | ≤ 38 | 39–41 | ≥ 42 |
-| Clutter (0–36) | IOCDF sheet: 15, ">" · Tolin 2011: 17, bare · Kellman-McFarlane 2019: 17, bare | ≤ 15 | 16–17 | ≥ 18 |
-| Difficulty Discarding (0–28) | IOCDF sheet: 13, ">" · Tolin 2011: 14, bare · Kellman-McFarlane 2019: 13, bare | ≤ 12 | 13–14 | ≥ 15 |
-| Acquisition (0–28) | IOCDF sheet: 13, ">" · Tolin 2011: 9, bare · Kellman-McFarlane 2019: 11, bare | ≤ 8 | 9–13 | ≥ 14 |
+| Clutter (0–36) | Tolin 2011: 17, bare · Kellman-McFarlane 2019: 17, bare · *(IOCDF sheet: 15, ">", excluded)* | ≤ 16 | 17 | ≥ 18 |
+| Difficulty Discarding (0–28) | Tolin 2011: 14, bare · Kellman-McFarlane 2019: 13, bare · *(IOCDF sheet: 13, ">", excluded)* | ≤ 12 | 13–14 | ≥ 15 |
+| Acquisition (0–28) | Tolin 2011: 9, bare · Kellman-McFarlane 2019: 11, bare · *(IOCDF sheet: 13, ">", excluded)* | ≤ 8 | 9–11 | ≥ 12 |
 
 **How this differs from the team's first sketch, and why.** The team's rule was "at or
 below the lowest published cut-off is negative, at or above the highest is positive".
@@ -101,18 +101,18 @@ Applied to bare numbers, that rule contradicted two sources on their own terms:
 | Scale | First sketch | Encoded | Why |
 |---|---|---|---|
 | Total | ≤ 39 / 40–41 / ≥ 42 | ≤ 38 / 39–41 / ≥ 42 | Kellman-McFarlane write "SI-R ≥ 39", so 39 is positive by that source. A bare 41 may mean "above 41". |
-| Clutter | ≤ 15 / 16 / ≥ 17 | ≤ 15 / 16–17 / ≥ 18 | A bare 17 may mean "above 17". |
+| Clutter | ≤ 15 / 16 / ≥ 17 | ≤ 16 / 17 / ≥ 18 | A bare 17 may mean "above 17". The IOCDF sheet's 15 is no longer used. |
 | Difficulty Discarding | not given | ≤ 12 / 13–14 / ≥ 15 | Bare 13 and 14, read both ways. |
-| Acquisition | ≤ 9 / 10–12 / ≥ 13 | ≤ 8 / 9–13 / ≥ 14 | A bare 9 may mean "9 or above". The sheet's "> 13" makes 13 negative. |
+| Acquisition | ≤ 9 / 10–12 / ≥ 13 | ≤ 8 / 9–11 / ≥ 12 | A bare 9 may mean "9 or above"; a bare 11 may mean "above 11". The IOCDF sheet's 13 is no longer used. |
 
 **Which source set each boundary.**
 
 | Scale | Negative boundary, set by | Positive boundary, set by |
 |---|---|---|
 | Total | ≤ 38: Kellman-McFarlane 2019, "SI-R ≥ 39" makes 39 positive | ≥ 42: Tolin 2011, a bare 41 may mean "above 41" |
-| Clutter | ≤ 15: IOCDF sheet, "> 15" makes 16 positive | ≥ 18: Tolin 2011 and Kellman-McFarlane 2019, a bare 17 may mean "above 17" |
+| Clutter | ≤ 16: Tolin 2011 and Kellman-McFarlane 2019, a bare 17 may mean "17 or above" | ≥ 18: Tolin 2011 and Kellman-McFarlane 2019, a bare 17 may mean "above 17" |
 | Difficulty Discarding | ≤ 12: Kellman-McFarlane 2019, a bare 13 may mean "13 or above" | ≥ 15: Tolin 2011, a bare 14 may mean "above 14" |
-| Acquisition | ≤ 8: Tolin 2011, a bare 9 may mean "9 or above" | ≥ 14: IOCDF sheet, "> 13" makes 13 negative |
+| Acquisition | ≤ 8: Tolin 2011, a bare 9 may mean "9 or above" | ≥ 12: Kellman-McFarlane 2019, a bare 11 may mean "above 11" |
 
 **DECIDED (team, 10 Dec 2026): bare numbers are read both ways.** Reading them as "at
 or above" would narrow each band by about a point. That would make the result look more
@@ -126,13 +126,18 @@ al. they appear only as candidate rows in a table. Both were dropped, and the to
 was recomputed from what remains. It is now ≤ 38 / 39–41 / ≥ 42, down from
 ≤ 38 / 39–42 / ≥ 43.
 
-**The IOCDF sheet is held to the same rule.** It is attributed but its exact document is
-not yet located. If it cannot be found, it must be dropped too. Without it the
-subscale bands would become:
+**DECIDED (team, 10 Dec 2026): the IOCDF sheet is excluded, by the same rule.** The only
+copy found was a handout reproduced on a slide-sharing site, not a primary source, and
+a clinical threshold should not rest on that. Its values stay in `si_r.json`, marked
+`excluded` with the reason, but they shape no band. The bands above are papers-only.
 
-- Clutter: ≤ 16 / 17 / ≥ 18
+**Reinstating it.** If the team finds the sheet on iocdf.org itself, with a document
+title and date, delete the `excluded` field from its three entries. The bands would
+then go back to:
+
+- Clutter: ≤ 15 / 16–17 / ≥ 18
 - Difficulty Discarding: unchanged
-- Acquisition: ≤ 8 / 9–11 / ≥ 12
+- Acquisition: ≤ 8 / 9–13 / ≥ 14
 
 **Where the total values come from.** This was read directly from the open-access
 paper, not recalled:
@@ -151,7 +156,7 @@ paper, not recalled:
   - 42: J 0.73, sensitivity 89.5%, specificity 83.3%.
 
   This is why one exact threshold cannot be defended.
-- The IOCDF scoring sheet's exact document, date and URL are not yet recorded.
+- The IOCDF scoring sheet was excluded: no primary source (see above).
 
 **2. Known limitation: the best cut-off changes with age.** Kellman-McFarlane et al.
 (2019, Table 3) found the optimal cut-offs differ by age group:
@@ -317,7 +322,7 @@ improvement has to come from the instrument's authors and be re-validated.
 - the response wording for each item;
 - confirmation of the subscale key and the reverse items against the paper;
 - for every cut-off source: its value and its exact wording ("≥", ">" or a bare number), checked against that source;
-- the IOCDF scoring sheet's exact document, date and URL.
+- only if the team wants it reinstated: the IOCDF scoring sheet on iocdf.org, with its title and date.
 
 For every value: paste it exactly, set its status to `paper`, and put the page number
 in `source`.
@@ -393,14 +398,14 @@ in a zone) is Stage 2, and the adaptive IRT engine is Stage 3.
 | OCI-OCD band (OCD score) | Negative ≤ 11, inconclusive 12, positive ≥ 13 | Wootton et al. (2015); `oci_r.json` |
 | OCI-HD band (cross-check) | Negative ≤ 5, inconclusive 6, positive ≥ 7 | Wootton et al. (2015); `oci_r.json` |
 | Cut-off values dropped for having no source | 40 and 42 (SI-R total) | Team decision, 10 Dec 2026 |
-| SI-R subscale bands | Clutter ≤ 15 / 16–17 / ≥ 18; Difficulty Discarding ≤ 12 / 13–14 / ≥ 15; Acquisition ≤ 8 / 9–13 / ≥ 14 | Derived from 3 sources each; tested |
+| SI-R subscale bands (papers only) | Clutter ≤ 16 / 17 / ≥ 18; Difficulty Discarding ≤ 12 / 13–14 / ≥ 15; Acquisition ≤ 8 / 9–11 / ≥ 12 | Derived from 2 sources each (Tolin 2011, Kellman-McFarlane 2019); tested |
 | Cut-off in widest use | 41, traced to an unpublished analysis in Tolin et al. (2011) | Kellman-McFarlane et al. (2019) |
 | Accuracy at 41 in that study's sample | Sensitivity 91.3%, specificity 82.8% | Kellman-McFarlane et al. (2019), Table 2 |
 | Same study's own recommended cut-off | ≥ 39 overall; 43 under age 40, 33 over age 60 | Kellman-McFarlane et al. (2019) |
 | OCI-OCD (15 items) and OCI-HD (3 items) cut-offs | 12 and 6 | Wootton et al. (2015) |
 | Original OCI-R (18 items) cut-off | 21 | Foa et al. (2002), as quoted by Wootton et al. (2015) |
 | Item texts written so far | 0 of 41 | `*.text.json` |
-| Tests | 35 for the item banks; 162 in total, all passing | `flutter test` |
+| Tests | 38 for the item banks; 183 in total, all passing | `flutter test` |
 
 ### The hardest question a panel could ask, and the honest answer
 
@@ -530,7 +535,7 @@ and testable.
 
 | Figure | Value | Where it comes from |
 |---|---|---|
-| Scoring tests | 18; 180 tests in total, all passing | `flutter test` |
+| Scoring tests | 18; 183 tests in total, all passing | `flutter test` |
 | Deliberate bugs caught by the tests | 2 of 2 | Removing reverse scoring; moving a boundary by one |
 | SI-R total for all-zero answers | 8 (items 2 and 4 reversed) | `test/scoring_test.dart` |
 | SI-R total for all-4 answers | 84 | same |
@@ -554,3 +559,124 @@ every real result today, and why the app must not show a result until it is true
 **A likely follow-up: "What if someone skips a question?"** The engine refuses to
 score. It does not guess. Whether either instrument has a published rule for
 missing answers is an open question for the team.
+
+---
+
+## Before Stage 3: two questions to settle first (10 Dec 2026)
+
+No Stage 3 code has been written. These two questions decide whether, and how, it
+should be.
+
+### Missing answers: decided
+
+**DECIDED (team, 10 Dec 2026):** the engine keeps refusing an incomplete
+questionnaire, and no prorating rule is invented. This matters more than it looks,
+because of the next question.
+
+### DECISION NEEDED: adaptive questioning against full-scale cut-offs
+
+*Not decided. The team will decide. This section only sets out the options.*
+
+**The problem.** Every cut-off band is defined on a **full-scale sum**: 15 items for the
+OCI-OCD, 23 for the SI-R. The adaptive engine in `CLAUDE.md` is meant to stop after
+about 6–8 items. So by design the person will **not** have answered the full scale. An
+IRT ability estimate (θ) is not on the same scale as a sum-score cut-off. Comparing one
+to the other would be wrong, and nothing on the screen would show the error.
+
+There is a second problem underneath:
+
+- **Neither scale is one-dimensional.** The SI-R has three factors; Wilson et al.
+  (2023) confirm them and found two must covary. The OCI-OCD spans five symptom
+  dimensions.
+- **Six to eight items cannot cover them.** Some subscales would get one item or
+  none, so subscale scores could not be computed.
+- **Standard adaptive testing estimates a single θ**, which assumes one dimension.
+  Multidimensional IRT exists, but needs far more calibration data.
+
+| Option | What it does | For | Against |
+|---|---|---|---|
+| **(a) Estimate the full-scale score** | From the answered items, estimate the expected full-scale sum, with an error, and compare that to the bands. Abstain whenever the error interval crosses into another zone. | Keeps the validated bands. Keeps the questionnaire short. Abstention handles the uncertainty honestly. | Needs calibrated item parameters for every item. Without them the estimation error is unknown and cannot be stated. The bands were validated on administered full scales, not estimated ones, so screening accuracy on estimated scores is unknown. Near a boundary, many results will come out inconclusive. The result must be labelled "estimated". |
+| **(b) IRT orders, no band** | Use IRT only to choose and order questions, score what was answered, and label it a partial score with **no** band. | Never compares unlike scales. Honest by construction. Still shorter. | The questionnaire channel then gives no screening result at all, only a descriptive number. Still needs item parameters to order the questions. "Partial score" is hard for a user to interpret. |
+| **(c) Full scale, no adaptation** | Ask all 15 + 3 OCI-R items and all 23 SI-R items. | The validated instruments exactly as published. The bands apply directly. No item parameters needed. Already built and tested (Stage 2). | Drops the adaptive engine that the project design and `CLAUDE.md` describe, which changes the Module 5 deliverable. Longer for the user. |
+| **(d) A published short form** | Administer a validated short version with its **own** published cut-offs: the SI-R9 or SI-R3 (Sarvestani et al., 2025); the OCI-4 (Abramovitch et al., 2021). | Fewer questions without any estimation. Each has its own validation and cut-offs. No IRT parameters needed at run time. | A different instrument from the one validated at full length. Its items and cut-offs have **not** been checked here. The OCI-4 is not the same scope as the OCI-OCD decision. The SI-R9 paper is not open access. Not adaptive. |
+
+The options can combine. For example, (c) or (d) could be used in the app, with the
+adaptive mechanism shown separately, offline, as a simulation. Whether any version of
+(a) or (b) is possible depends on the next section.
+
+### Stage 3 prerequisite: are there published IRT item parameters?
+
+**Short answer: for the OCI-R, no. For the SI-R, IRT studies exist, but whether they
+publish usable item parameters is unknown until their full texts are read. No
+parameters were generated, and no classical statistic was used as a substitute.**
+
+**How the search was done (10 Dec 2026):**
+
+- **PubMed queries, through the NCBI E-utilities API:**
+  - `"Saving Inventory" AND ("item response" OR Rasch OR "graded response")`;
+  - the same for `"Obsessive-Compulsive Inventory"` / `OCI-R`, adding
+    `"differential item functioning"`;
+  - `hoarding AND ("item response theory" OR Rasch OR "computerized adaptive")`.
+- **Web searches** for IRT, Rasch and graded response model studies of each instrument.
+- **Each candidate** was checked from its abstract or full text, where accessible.
+
+**OCI-R: no published item parameters found.**
+
+- **PubMed has no IRT, Rasch or graded-response study of the OCI-R.**
+- **The only IRT use found** is Abramovitch, A., Abramowitz, J. S., & McKay, D. (2021).
+  *The OCI-4: An ultra-brief screening scale for obsessive-compulsive disorder.*
+  Journal of Anxiety Disorders, 78, 102354. Read from the full text: "As a confirmatory
+  step in the item selection process we applied item response theory (IRT) using the
+  program jMetrik … we chose the basic Rasch model". **It publishes no item parameter
+  table.** Its seven tables report samples, correlations, norms, test–retest, accuracy
+  and treatment change. Not usable.
+  - **A side-finding.** The same paper names OCI-R items 8 (checking), 3 (ordering),
+    11 (washing) and 18 (obsessing). All four match our encoded subscale key. That is
+    secondary support for 4 of the 18 items, not verification.
+- **Related studies that are not the OCI-R, so not usable:**
+  - Griffin et al. (2018), Assessment 25, 56–68: the Five-Factor Obsessive-Compulsive
+    Inventory, a personality measure;
+  - a children's parent-report version (ChOCI-R), reported in a secondary summary and
+    not checked.
+
+**SI-R: two IRT studies exist; whether their parameters are usable is unknown.**
+
+- **Sarvestani, S., David, J., Nedeljkovic, M., Norberg, M. M., & Moulding, R. (2025).**
+  *Development of a short and an ultra-brief version of the Saving Inventory-revised
+  (SI-R) for assessing hoarding severity: The SI-R9 and the SI-R3.* Journal of
+  Psychiatric Research, 182, 177–185. doi:10.1016/j.jpsychires.2024.12.026.
+  PMID 39813962.
+  - **From the PubMed abstract:** IRT and CFA in "a non-selected sample of 2890
+    individuals and a clinical HD sample of 200".
+  - **Not stated in the abstract:** the IRT model, and whether item parameters are
+    tabulated.
+  - **Full text:** not open access, so not read.
+- **Timpano, K. R., Goodman, Z. T., Kushner, M. L., Hudiburgh, S. E., Rodriguez, C. I.,
+  & Grisham, J. R. (2023).** *Using item response theory to investigate potential gender
+  bias in hoarding symptoms.* Journal of Obsessive-Compulsive and Related Disorders,
+  37, 100788. doi:10.1016/j.jocrd.2023.100788. Authors, journal, volume, article
+  number and DOI confirmed from Crossref; the middle initials come from a secondary listing.
+  - **From secondary summaries:** an IRT test for gender bias, run by subscale, in a
+    clinical sample (N = 255) and a community sample (N = 719).
+  - **Full text:** not accessible, so not read.
+- **Even if these papers publish parameters,** they are probably **per subscale**
+  (three separate scales), on Australian and US samples. They may not suit a single
+  adaptive test across the SI-R.
+
+**To settle it:** the team obtains both full texts, for example through the SZABIST
+library, and checks for a table of discrimination and threshold parameters for all
+23 items.
+
+**If no usable parameters exist, the honest options are:**
+
+1. **Provisional parameters, clearly labelled uncalibrated**, used only to show the
+   mechanism working. They must never drive a result shown to a user. The risk is a
+   demo that looks finished; the code would have to make that impossible.
+2. **A rule-based branching questionnaire** instead of IRT. Branching *within* an
+   instrument skips items, which brings back the full-scale cut-off problem above.
+   Branching *between* instruments does not: brief questions decide whether to give
+   the OCI-R, the SI-R or both, and each is then given in full.
+3. **The full scale, no adaptation** (option (c) above).
+
+**A possible mixed outcome:** if the SI-R parameters turn out usable and the OCI-R
+still has none, only the SI-R could be adaptive. The OCI-R would stay full length.

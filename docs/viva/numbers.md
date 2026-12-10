@@ -61,9 +61,10 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 | SI-R score ranges | total 0–92; Clutter 0–36; others 0–28 | `Instrument.maxScore`; tested | reproduced |
 | SI-R reverse-scored items | 2 (Acquisition), 4 (Difficulty Discarding) | `si_r.json`; tested | trial protocols, **unverified** |
 | SI-R total band | negative ≤ 38, inconclusive 39–41, positive ≥ 42 | `si_r.json`; tested | derived from 2 sources, **unverified** |
-| SI-R Clutter band | ≤ 15 / 16–17 / ≥ 18 | same | derived from 3 sources, **unverified** |
-| SI-R Difficulty Discarding band | ≤ 12 / 13–14 / ≥ 15 | same | derived from 3 sources, **unverified** |
-| SI-R Acquisition band | ≤ 8 / 9–13 / ≥ 14 | same | derived from 3 sources, **unverified** |
+| SI-R Clutter band | ≤ 16 / 17 / ≥ 18 | same | derived from 2 papers (IOCDF sheet excluded), **unverified** |
+| SI-R Difficulty Discarding band | ≤ 12 / 13–14 / ≥ 15 | same | derived from 2 papers (IOCDF sheet excluded), **unverified** |
+| SI-R Acquisition band | ≤ 8 / 9–11 / ≥ 12 | same | derived from 2 papers (IOCDF sheet excluded), **unverified** |
+| SI-R cut-off sources excluded | IOCDF sheet (all 3 subscale values): not a primary source | `si_r.json` → `excluded` | team decision, 10 Dec 2026 |
 | SI-R cut-off values dropped for having no source | 40 and 42 | team decision, 10 Dec 2026 | — |
 | SI-R cut-off in widest use | 41, traced to an unpublished analysis in Tolin et al. (2011) | Kellman-McFarlane et al. (2019), PMC7294600 | from source |
 | Accuracy at 41 in that study | sensitivity 91.3%, specificity 82.8% | same, Table 2 | from source |
@@ -85,8 +86,8 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 
 | Figure | Value | Reproduce with | Status |
 |---|---|---|---|
-| Automated tests | 180, all passing | `flutter test` | reproduced |
-| …of which item-bank tests | 35 | `flutter test test/instrument_bank_test.dart` | reproduced |
+| Automated tests | 183, all passing | `flutter test` | reproduced |
+| …of which item-bank tests | 38 | `flutter test test/instrument_bank_test.dart` | reproduced |
 | …of which scoring-engine tests | 18 | `flutter test test/scoring_test.dart` | reproduced |
 | Deliberate bugs caught by the scoring tests | 2 of 2 (no reverse scoring; a boundary moved by one) | mutate `lib/scoring/scoring.dart`, run the tests, restore | reproduced |
 | Static analysis issues | 0 | `flutter analyze` | reproduced |
