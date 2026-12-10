@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "id": "si_r",
+  "shortName": "SI-R",
+  "name": "Saving Inventory - Revised",
+  "notes": [
+    "Structure only. Item text, instructions and the per-item response wording are in si_r.text.json.",
+    "Every fact has a status: \"paper\" = checked against the original paper, \"secondary\" = from another source named in \"source\", \"unverified\" = not yet checked.",
+    "Version: the original SI-R numbering from Frost, Steketee & Grisham (2004), NOT the \"SI-R (Modified Format)\". The scoring key below must use the same numbering."
+  ],
+  "citation": {
+    "text": "Frost, R. O., Steketee, G., & Grisham, J. R. (2004). Measurement of compulsive hoarding: Saving Inventory-Revised. Behaviour Research and Therapy, 42(10), 1163-1182.",
+    "doi": "10.1016/j.brat.2003.07.006",
+    "status": "secondary",
+    "source": "Authors and year confirmed by the team on 10 Dec 2026. Journal, volume, issue and pages as printed in the reference list of Kellman-McFarlane et al. (2019), entry 17; DOI from that entry's link. Not yet checked against the paper itself."
+  },
+  "version": {
+    "value": "Original SI-R, 23 items, item numbering as published in Frost, Steketee & Grisham (2004). Not the SI-R (Modified Format).",
+    "status": "secondary",
+    "source": "Team decision, 10 Dec 2026. The subscale key and reverse items below come from NIH-registered trial protocols; confirm they use the 2004 numbering."
+  },
+  "timeFrame": {
+    "value": null,
+    "status": "unverified",
+    "source": "Not yet taken from the paper."
+  },
+  "scale": {
+    "min": 0,
+    "max": 4,
+    "measures": null,
+    "status": "secondary",
+    "source": "23 items, 0-4 each, total 0-92, three factors: confirmed by the team on 10 Dec 2026 (NIH-registered trial protocols). Anchor wording differs between blocks of items, so it is stored per item in si_r.text.json."
+  },
+  "itemCount": 23,
+  "itemIdPrefix": "sir_",
+  "subscales": {
+    "status": "secondary",
+    "source": "NIH-registered trial protocols (team, 10 Dec 2026). Not yet checked against Frost et al. (2004).",
+    "list": [
+      {
+        "id": "clutter",
+        "name": "Clutter",
+        "items": [1, 3, 5, 8, 10, 12, 15, 20, 22]
+      },
+      {
+        "id": "difficulty_discarding",
+        "name": "Difficulty Discarding/Saving",
+        "items": [4, 6, 7, 13, 17, 19, 23]
+      },
+      {
+        "id": "acquisition",
+        "name": "Acquisition",
+        "items": [2, 9, 11, 14, 16, 18, 21]
+      }
+    ]
+  },
+  "reverseScored": {
+    "status": "secondary",
+    "source": "NIH-registered trial protocols (team, 10 Dec 2026). Not yet checked against Frost et al. (2004).",
+    "items": [2, 4]
+  },
+  "cutoffs": [
+    {
+      "scope": "total",
+      "low": 41,
+      "high": 41,
+      "comparison": null,
+      "status": "secondary",
+      "source": "Tolin, D. F., Meunier, S. A., Frost, R. O., & Steketee, G. (2011). Hoarding among patients seeking treatment for anxiety disorders. Journal of Anxiety Disorders, 25, 43-48. doi:10.1016/j.janxdis.2010.08.001, which reports an unpublished ROC analysis. Kellman-McFarlane et al. (2019) describe 41 as the cut-off customarily used: Kellman-McFarlane, K., Stewart, B., Woody, S., Ayers, C., Dozier, M., Frost, R. O., Grisham, J., Isemann, S., Steketee, G., Tolin, D. F., & Welsted, A. (2019). Saving Inventory - Revised: Psychometric performance across the lifespan. Journal of Affective Disorders, 252, 358-364. doi:10.1016/j.jad.2019.04.007 (PMC7294600).",
+      "note": "Team decision, 10 Dec 2026: use 41. 40 and 42 also circulate. Kellman-McFarlane et al. (2019) recommend 39 ('SI-R >= 39') from their own ROC analysis, and 43 under age 40 and 33 over age 60. Neither source says whether 41 means 'above' or 'at or above', so comparison is left empty until settled."
+    },
+    {
+      "scope": "clutter",
+      "low": 15,
+      "high": 15,
+      "comparison": "above",
+      "status": "secondary",
+      "source": "IOCDF SI-R scoring sheet (team, 10 Dec 2026)",
+      "note": "Unverified against Frost et al. (2004). Other published values: Tolin et al. (2011) 17; Kellman-McFarlane et al. (2019) 17. Settle from the paper."
+    },
+    {
+      "scope": "difficulty_discarding",
+      "low": 13,
+      "high": 13,
+      "comparison": "above",
+      "status": "secondary",
+      "source": "IOCDF SI-R scoring sheet (team, 10 Dec 2026)",
+      "note": "Unverified against Frost et al. (2004). Other published values: Tolin et al. (2011) 14; Kellman-McFarlane et al. (2019) 13. Settle from the paper."
+    },
+    {
+      "scope": "acquisition",
+      "low": 13,
+      "high": 13,
+      "comparison": "above",
+      "status": "secondary",
+      "source": "IOCDF SI-R scoring sheet (team, 10 Dec 2026)",
+      "note": "Unverified against Frost et al. (2004). Other published values: Tolin et al. (2011) 9; Kellman-McFarlane et al. (2019) 11. Settle from the paper."
+    }
+  ],
+  "textFile": "si_r.text.json"
+}

@@ -1,0 +1,316 @@
+{
+  "schemaVersion": 1,
+  "instrument": "si_r",
+  "notes": [
+    "Copy each item exactly as printed in Frost, Steketee & Grisham (2004). Then set its status to \"paper\" and put the page in \"source\". Never paraphrase: a reworded item is no longer the validated instrument.",
+    "Licence to reproduce this text in the app and in a public repository is not yet confirmed (asked of the supervisor, 10 Dec 2026). This file can be git-ignored: the structure file and the tests work without it.",
+    "Every value here is an empty placeholder until the team fills it from the paper."
+  ],
+  "instructions": {
+    "text": null,
+    "status": "unverified",
+    "source": null
+  },
+  "scaleAnchors": null,
+  "items": [
+    {
+      "number": 1,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 2,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 3,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 4,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 5,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 6,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 7,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 8,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 9,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 10,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 11,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 12,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 13,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 14,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 15,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 16,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 17,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 18,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 19,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 20,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 21,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 22,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    },
+    {
+      "number": 23,
+      "text": null,
+      "anchors": {
+        "0": null,
+        "1": null,
+        "2": null,
+        "3": null,
+        "4": null
+      },
+      "status": "unverified",
+      "source": null
+    }
+  ]
+}

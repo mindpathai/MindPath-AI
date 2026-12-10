@@ -67,6 +67,9 @@ flutter:
   # google_fonts looks them up (Family-Variant.ttf).
   assets:
     - assets/google_fonts/
+    # OCI-R and SI-R item banks (Module 5). Listed as a folder so the
+    # *.text.json wording files can be git-ignored without breaking the build.
+    - assets/instruments/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
