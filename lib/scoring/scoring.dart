@@ -100,7 +100,7 @@ class ScoreSheet {
     if (bands.isEmpty) {
       throw ScoringException('${instrument.id}: no cut-off band for $scope');
     }
-    return Screen(instrument, bands.single, this[scope]);
+    return Screen._(instrument, bands.single, this[scope]);
   }
 
   /// The score this instrument screens on, placed in its band.
@@ -115,9 +115,17 @@ class ScoreSheet {
       });
 }
 
-/// One score placed in its band.
+/// One score placed in its band: the only thing in the app that carries a
+/// screening zone.
+///
+/// The constructor is private on purpose. A [Screen] can only come from
+/// [ScoreSheet.screen], which means from a complete set of answers summed
+/// item by item. Nothing else (an IRT ability estimate, a predicted score,
+/// a number typed into a test) can be turned into a screening result. The
+/// calibrated IRT parameters in ml/irt/ are for the adaptive demonstration
+/// only, and this is what stops them reaching a user as a result.
 class Screen {
-  Screen(this.instrument, this.band, this.score) : zone = zoneOf(band, score);
+  Screen._(this.instrument, this.band, this.score) : zone = zoneOf(band, score);
 
   final Instrument instrument;
   final CutoffBand band;

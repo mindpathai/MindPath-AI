@@ -249,13 +249,22 @@ void main() {
 
   group('Cross-check', () {
     final made = _made();
-    final a = made.cutoffs.singleWhere((band) => band.scope == 'a');
-    // Scores 0, 3 and 4 land in a's negative, inconclusive and positive zones.
-    Screen at(Zone zone) => Screen(made, a, switch (zone) {
-      Zone.negative => 0,
-      Zone.inconclusive => 3,
-      Zone.positive => 4,
-    });
+    // Subscale a is items 1 and 2, with item 2 reversed (an answer of 4
+    // counts 0). So answering item 1 with 0, 3 or 4 and item 2 with 4 gives
+    // a = 0, 3 or 4: a's negative, inconclusive and positive zones.
+    Screen at(Zone zone) => ScoreSheet.score(
+      made,
+      _answers([
+        switch (zone) {
+          Zone.negative => 0,
+          Zone.inconclusive => 3,
+          Zone.positive => 4,
+        },
+        4,
+        0,
+        0,
+      ]),
+    ).screen('a');
 
     test('clear disagreement makes the result inconclusive', () {
       for (final (primary, check) in [
