@@ -137,7 +137,36 @@ void main() {
         oci.unverifiedFacts,
         containsAll(['subscale membership', 'reverse-scored items']),
       );
-      expect(oci.cutoffs, isEmpty);
+    });
+
+    test('screens OCD on the 15-item OCI-OCD, not the 18-item total', () {
+      expect(oci.primaryScore, 'oci_ocd');
+      expect(oci.itemsIn('oci_ocd'), hasLength(15));
+      expect(
+        oci.itemsIn('oci_ocd').any((i) => i.subscaleId == 'hoarding'),
+        isFalse,
+      );
+      expect(oci.maxScore('oci_ocd'), 60);
+      expect(oci.itemsIn('oci_hd').map((i) => i.number), [1, 7, 13]);
+      expect(oci.maxScore('oci_hd'), 12);
+    });
+
+    test('has bands for OCI-OCD (12) and OCI-HD (6), none for the total', () {
+      final zones = {
+        for (final band in oci.cutoffs)
+          band.scope: (
+            band.negativeAtOrBelow,
+            band.inconclusive,
+            band.positiveAtOrAbove,
+          ),
+      };
+      expect(zones, {
+        'oci_ocd': (11, (from: 12, to: 12), 13),
+        'oci_hd': (5, (from: 6, to: 6), 7),
+      });
+      for (final band in oci.cutoffs) {
+        expect(band.sources.single.reference, 'wootton2015');
+      }
     });
   });
 
@@ -154,9 +183,9 @@ void main() {
       expect(_numbers(sir, 'clutter'), [1, 3, 5, 8, 10, 12, 15, 20, 22]);
       expect(_numbers(sir, 'difficulty_discarding'), [4, 6, 7, 13, 17, 19, 23]);
       expect(_numbers(sir, 'acquisition'), [2, 9, 11, 14, 16, 18, 21]);
-      expect(sir.maxSubscale('clutter'), 36);
-      expect(sir.maxSubscale('difficulty_discarding'), 28);
-      expect(sir.maxSubscale('acquisition'), 28);
+      expect(sir.maxScore('clutter'), 36);
+      expect(sir.maxScore('difficulty_discarding'), 28);
+      expect(sir.maxScore('acquisition'), 28);
     });
 
     test('reverse-scores exactly items 2 and 4', () {
@@ -181,7 +210,7 @@ void main() {
           ),
       };
       expect(zones, {
-        CutoffBand.total: (38, (from: 39, to: 42), 43),
+        CutoffBand.total: (38, (from: 39, to: 41), 42),
         'clutter': (15, (from: 16, to: 17), 18),
         'difficulty_discarding': (12, (from: 13, to: 14), 15),
         'acquisition': (8, (from: 9, to: 13), 14),
@@ -194,11 +223,14 @@ void main() {
       expect(total.lowerSources.map((s) => (s.value, s.reference)), [
         (39, 'kellman2019'),
       ]);
-      // A bare 42 might mean "above 42", so only 43 is positive by every
+      // A bare 41 might mean "above 41", so only 42 is positive by every
       // reading.
       expect(total.upperSources.map((s) => (s.value, s.reference)), [
-        (42, 'circulating'),
+        (41, 'tolin2011'),
       ]);
+      // Values nobody could trace (40, 42) are not used.
+      expect(sir.references, isNot(contains('circulating')));
+      expect(total.sources.map((s) => s.value), [39, 41]);
       final acquisition = sir.cutoffs.singleWhere(
         (b) => b.scope == 'acquisition',
       );
@@ -377,6 +409,48 @@ void main() {
         );
       },
     );
+
+    Map<String, Object?> composite(String id, List<String> parts) => {
+      'id': id,
+      'name': id,
+      'subscales': parts,
+      'status': 'paper',
+    };
+
+    test('a composite adds up whole subscales', () {
+      final structure = _structure()
+        ..['composites'] = [
+          composite('ab', ['a', 'b']),
+        ]
+        ..['primaryScore'] = 'ab';
+      final instrument = Instrument.fromJson(structure);
+      expect(instrument.primaryScore, 'ab');
+      expect(instrument.itemsIn('ab'), hasLength(3));
+      expect(instrument.scopes, ['total', 'a', 'b', 'ab']);
+    });
+
+    test(
+      'a composite of an unknown subscale, or reusing an id, is rejected',
+      () {
+        for (final bad in [
+          composite('ab', ['a', 'z']),
+          composite('a', ['b']),
+          composite('ab', []),
+        ]) {
+          expect(
+            () => Instrument.fromJson(_structure()..['composites'] = [bad]),
+            _rejected,
+          );
+        }
+      },
+    );
+
+    test('a primary score that is not a score is rejected', () {
+      expect(
+        () => Instrument.fromJson(_structure()..['primaryScore'] = 'nope'),
+        _rejected,
+      );
+    });
 
     test('an unknown evidence status is rejected', () {
       expect(

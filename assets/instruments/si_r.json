@@ -7,9 +7,11 @@
     "Structure only. Item text, instructions and the per-item response wording are in si_r.text.json.",
     "Every fact has a status: \"paper\" = checked against the original paper, \"secondary\" = from another source named in \"source\", \"unverified\" = not yet checked.",
     "Version: the original SI-R numbering from Frost, Steketee & Grisham (2004), NOT the \"SI-R (Modified Format)\". The scoring key below must use the same numbering.",
-    "Cut-offs are bands, not single thresholds. Each source keeps its own value and its own rule (at or above / above / unstated). A score is negative only where every source calls it negative, positive only where every source calls it positive, and inconclusive in between. The two boundaries are derived from the sources; the reader rejects the file if the stated boundaries do not match.",
     "The bands are for adults of any age. Kellman-McFarlane et al. (2019) found the best cut-off varies with age; the app does not collect age, so this is an approximation (see docs/viva/05-assessment.md).",
-    "Known limitation of the instrument: Wilson et al. (2023) confirm the three-factor structure but suggest item wording could be improved. We do not change any wording."
+    "Known limitation of the instrument: Wilson et al. (2023) confirm the three-factor structure but suggest item wording could be improved. We do not change any wording.",
+    "Cut-offs are bands, not single thresholds. Each source keeps its own value and its own rule (at or above / above / unstated). A score is negative only where every source calls it negative, positive only where every source calls it positive, and inconclusive in between. The two boundaries are derived from the sources; the reader rejects the file if the stated boundaries do not match.",
+    "Team decision, 10 Dec 2026: a cut-off value with no identifiable source is not used. 40 and 42 were dropped from the total band for that reason. Bare cut-offs are read both ways (the cautious reading).",
+    "Hoarding is screened on the SI-R total. The OCI-R's OCI-HD is a cross-check only: if the two clearly disagree, hoarding is reported as inconclusive (see docs/viva/05-assessment.md)."
   ],
   "citation": {
     "text": "Frost, R. O., Steketee, G., & Grisham, J. R. (2004). Measurement of compulsive hoarding: Saving Inventory-Revised. Behaviour Research and Therapy, 42(10), 1163-1182.",
@@ -62,18 +64,18 @@
     "source": "NIH-registered trial protocols (team, 10 Dec 2026). Not yet checked against Frost et al. (2004).",
     "items": [2, 4]
   },
+  "primaryScore": "total",
   "references": {
     "tolin2011": "Tolin, D. F., Meunier, S. A., Frost, R. O., & Steketee, G. (2011). Hoarding among patients seeking treatment for anxiety disorders. Journal of Anxiety Disorders, 25, 43-48. doi:10.1016/j.janxdis.2010.08.001",
     "kellman2019": "Kellman-McFarlane, K., Stewart, B., Woody, S., Ayers, C., Dozier, M., Frost, R. O., Grisham, J., Isemann, S., Steketee, G., Tolin, D. F., & Welsted, A. (2019). Saving Inventory - Revised: Psychometric performance across the lifespan. Journal of Affective Disorders, 252, 358-364. doi:10.1016/j.jad.2019.04.007. Open access: PMC7294600.",
     "iocdf_sheet": "International OCD Foundation (IOCDF), SI-R scoring sheet. Reported by the team on 10 Dec 2026; exact document, date and URL still to be recorded.",
-    "circulating": "Values the team reported on 10 Dec 2026 as appearing in some sources. No source proposing them has been identified yet.",
     "wilson2023": "Wilson, L. A., Scarfo, J., Suleyman, E., Rehm, I. C., & Baldwin, P. A. (2023). A latent factor approach to the Saving Inventory - Revised: Congeneric evaluation of construct and content validity. Journal of Affective Disorders, 323, 689-697. doi:10.1016/j.jad.2022.12.013. PMID 36526114."
   },
   "cutoffs": [
     {
       "scope": "total",
       "negativeAtOrBelow": 38,
-      "positiveAtOrAbove": 43,
+      "positiveAtOrAbove": 42,
       "sources": [
         {
           "value": 39,
@@ -83,25 +85,11 @@
           "note": "The study's own ROC recommendation for the full sample, written 'SI-R >= 39'. Age-specific values (43 under 40, 33 over 60) are not used."
         },
         {
-          "value": 40,
-          "rule": "unstated",
-          "reference": "circulating",
-          "status": "unverified",
-          "note": "In Kellman-McFarlane et al. (2019) 40 appears only as a candidate row in Table 2, not as a recommended cut-off."
-        },
-        {
           "value": 41,
           "rule": "unstated",
           "reference": "tolin2011",
           "status": "unverified",
           "note": "From an unpublished ROC analysis mentioned in Tolin et al. (2011). Kellman-McFarlane et al. (2019) call it the cut-off customarily used. The value in widest use."
-        },
-        {
-          "value": 42,
-          "rule": "unstated",
-          "reference": "circulating",
-          "status": "unverified",
-          "note": "In Kellman-McFarlane et al. (2019) 42 appears only as a candidate row in Table 2, not as a recommended cut-off."
         }
       ]
     },

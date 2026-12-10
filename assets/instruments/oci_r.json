@@ -6,7 +6,8 @@
   "notes": [
     "Structure only. Item text, instructions and response wording are in oci_r.text.json.",
     "Every fact has a status: \"paper\" = checked against the original paper, \"secondary\" = from another source named in \"source\", \"unverified\" = not yet checked.",
-    "Cut-offs are not encoded yet, on purpose: whether OCD severity uses all 18 items or the 15-item OCI-OCD is an open decision (docs/viva/05-assessment.md, issue 5). Candidate values: 21 for the 18-item total (Foa et al., 2002, as quoted by Wootton et al., 2015); 12 for OCI-OCD and 6 for OCI-HD (Wootton et al., 2015)."
+    "Team decision, 10 Dec 2026: OCD is screened on the 15-item OCI-OCD (cut-off 12, Wootton et al., 2015), not the 18-item total. A person with hoarding disorder and no OCD scores on the three hoarding items, so the 18-item total would read as mildly OCD-positive when they are not. The 18-item total is still computed but has no band, on purpose; Foa et al. (2002)'s 21 was set on it.",
+    "The 3-item OCI-HD (cut-off 6) is a cross-check on the SI-R, not the hoarding score."
   ],
   "citation": {
     "text": "Foa, E. B., Huppert, J. D., Leiberg, S., Langner, R., Kichic, R., Hajcak, G., & Salkovskis, P. M. (2002). The Obsessive-Compulsive Inventory: Development and validation of a short version. Psychological Assessment, 14(4), 485-496.",
@@ -74,9 +75,55 @@
     "source": "Believed to have no reverse-scored items. Not yet checked against the paper.",
     "items": []
   },
+  "composites": [
+    {
+      "id": "oci_ocd",
+      "name": "OCI-OCD",
+      "subscales": ["washing", "obsessing", "ordering", "checking", "neutralizing"],
+      "status": "secondary",
+      "source": "Wootton et al. (2015), read from PMC4530108: \"items measuring the HD symptoms (OCI-HD) and items excluding the hoarding symptoms (OCI-OCD)\". Defined by subscale, so it depends on our OCI-R subscale key, which is still unverified."
+    },
+    {
+      "id": "oci_hd",
+      "name": "OCI-HD",
+      "subscales": ["hoarding"],
+      "status": "secondary",
+      "source": "Wootton et al. (2015), read from PMC4530108: \"items measuring the HD symptoms (OCI-HD) and items excluding the hoarding symptoms (OCI-OCD)\". Defined by subscale, so it depends on our OCI-R subscale key, which is still unverified."
+    }
+  ],
+  "primaryScore": "oci_ocd",
   "references": {
     "wootton2015": "Wootton, B. M., Diefenbach, G. J., Bragdon, L. B., Steketee, G., Frost, R. O., & Tolin, D. F. (2015). A contemporary psychometric evaluation of the Obsessive Compulsive Inventory - Revised (OCI-R). Psychological Assessment, 27(3), 874-882. doi:10.1037/pas0000075. Open access: PMC4530108."
   },
-  "cutoffs": [],
+  "cutoffs": [
+    {
+      "scope": "oci_ocd",
+      "negativeAtOrBelow": 11,
+      "positiveAtOrAbove": 13,
+      "sources": [
+        {
+          "value": 12,
+          "rule": "unstated",
+          "reference": "wootton2015",
+          "status": "unverified",
+          "note": "\"a cut score of 12 provided the best balance between sensitivity and specificity (sensitivity, .82; specificity, .83)\". No >= or > given."
+        }
+      ]
+    },
+    {
+      "scope": "oci_hd",
+      "negativeAtOrBelow": 5,
+      "positiveAtOrAbove": 7,
+      "sources": [
+        {
+          "value": 6,
+          "rule": "unstated",
+          "reference": "wootton2015",
+          "status": "unverified",
+          "note": "\"a cutoff score of 6 provided the best balance between sensitivity and specificity (sensitivity, .92; specificity, .93)\". No >= or > given."
+        }
+      ]
+    }
+  ],
   "textFile": "oci_r.text.json"
 }

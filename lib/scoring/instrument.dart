@@ -70,6 +70,24 @@ class Subscale {
   final List<int> itemNumbers;
 }
 
+/// A named score made of whole subscales, for example the OCI-R's 15-item
+/// OCI-OCD (every subscale except Hoarding).
+class Composite {
+  const Composite({
+    required this.id,
+    required this.name,
+    required this.subscaleIds,
+    required this.provenance,
+  });
+
+  final String id;
+  final String name;
+  final List<String> subscaleIds;
+
+  /// Where the definition comes from.
+  final Provenance provenance;
+}
+
 class Item {
   const Item({
     required this.id,
@@ -204,6 +222,8 @@ class Instrument {
     required this.subscales,
     required this.subscaleProvenance,
     required this.reverseProvenance,
+    required this.composites,
+    required this.primaryScore,
     required this.items,
     required this.cutoffs,
     required this.references,
@@ -226,6 +246,11 @@ class Instrument {
   final List<Subscale> subscales;
   final Provenance subscaleProvenance;
   final Provenance reverseProvenance;
+  final List<Composite> composites;
+
+  /// The score this instrument screens on: [CutoffBand.total], a subscale
+  /// id or a composite id.
+  final String primaryScore;
 
   /// In published order.
   final List<Item> items;
@@ -245,10 +270,23 @@ class Instrument {
   /// Highest possible total score.
   int get maxTotal => items.fold(0, (sum, item) => sum + item.scale.max);
 
-  /// Highest possible score on one subscale.
-  int maxSubscale(String subscaleId) => items
-      .where((item) => item.subscaleId == subscaleId)
-      .fold(0, (sum, item) => sum + item.scale.max);
+  /// Every score this instrument produces: the total, each subscale and
+  /// each composite.
+  List<String> get scopes => [
+    CutoffBand.total,
+    for (final sub in subscales) sub.id,
+    for (final composite in composites) composite.id,
+  ];
+
+  /// The items that make up a score. Throws [ArgumentError] for an unknown
+  /// scope.
+  List<Item> itemsIn(String scope) =>
+      _itemsIn(scope, items, composites) ??
+      (throw ArgumentError.value(scope, 'scope', 'not a score of $id'));
+
+  /// Highest possible value of a score.
+  int maxScore(String scope) =>
+      itemsIn(scope).fold(0, (sum, item) => sum + item.scale.max);
 
   /// What is still needed before the app may show this instrument to
   /// anyone: wording that is missing or not yet checked against the paper.
@@ -279,6 +317,8 @@ class Instrument {
       ('response scale', scaleProvenance),
       ('subscale membership', subscaleProvenance),
       ('reverse-scored items', reverseProvenance),
+      for (final composite in composites)
+        ('composite ${composite.id}', composite.provenance),
     ])
       if (provenance.status != Evidence.paper) fact,
     for (final band in cutoffs)
@@ -374,11 +414,44 @@ class Instrument {
         },
     };
 
+    final composites = <Composite>[];
+    for (final c in s.optionalObjects('composites')) {
+      final compositeId = c.string('id');
+      final parts = c.strings('subscales');
+      final taken = [CutoffBand.total, ...subscales.map((sub) => sub.id)];
+      if (taken.contains(compositeId) ||
+          composites.any((other) => other.id == compositeId)) {
+        throw InstrumentFormatException('$id: score id $compositeId is taken');
+      }
+      if (parts.isEmpty ||
+          parts.toSet().length != parts.length ||
+          !parts.every((part) => subscales.any((sub) => sub.id == part))) {
+        throw InstrumentFormatException(
+          '$id: composite $compositeId has bad subscales',
+        );
+      }
+      composites.add(
+        Composite(
+          id: compositeId,
+          name: c.string('name'),
+          subscaleIds: parts,
+          provenance: c.provenance(),
+        ),
+      );
+    }
+
+    final primaryScore = s.optionalString('primaryScore') ?? CutoffBand.total;
+    if (_itemsIn(primaryScore, items, composites) == null) {
+      throw InstrumentFormatException(
+        '$id: primaryScore $primaryScore is not a score',
+      );
+    }
+
     final cutoffs = <CutoffBand>[];
     for (final c in s.objects('cutoffs')) {
       final scope = c.string('scope');
-      final isTotal = scope == CutoffBand.total;
-      if (!isTotal && !subscales.any((sub) => sub.id == scope)) {
+      final scopeItems = _itemsIn(scope, items, composites);
+      if (scopeItems == null) {
         throw InstrumentFormatException('$id: cut-off for unknown $scope');
       }
       final sources = [
@@ -422,9 +495,7 @@ class Instrument {
           'positive >= $positive, from its sources',
         );
       }
-      final ceiling = items
-          .where((item) => isTotal || item.subscaleId == scope)
-          .fold(0, (sum, item) => sum + item.scale.max);
+      final ceiling = scopeItems.fold(0, (sum, item) => sum + item.scale.max);
       if (negative < 0 || positive > ceiling) {
         throw InstrumentFormatException('$id: cut-off $scope out of range');
       }
@@ -456,6 +527,8 @@ class Instrument {
       subscales: subscales,
       subscaleProvenance: subscaleJson.provenance(),
       reverseProvenance: reverseJson.provenance(),
+      composites: composites,
+      primaryScore: primaryScore,
       items: items,
       cutoffs: cutoffs,
       references: references,
@@ -464,6 +537,26 @@ class Instrument {
       sharedAnchorProvenance: words.sharedAnchorProvenance,
     );
   }
+}
+
+/// The items in [scope] (the total, a subscale or a composite), or null if
+/// [scope] is not a score of this instrument.
+List<Item>? _itemsIn(
+  String scope,
+  List<Item> items,
+  List<Composite> composites,
+) {
+  if (scope == CutoffBand.total) return items;
+  final parts = [
+    for (final composite in composites)
+      if (composite.id == scope) ...composite.subscaleIds,
+  ];
+  final subscaleIds = parts.isEmpty ? [scope] : parts;
+  final found = [
+    for (final item in items)
+      if (subscaleIds.contains(item.subscaleId)) item,
+  ];
+  return found.isEmpty ? null : found;
 }
 
 class InstrumentFormatException implements Exception {
@@ -612,6 +705,14 @@ class _Reader {
   };
 
   _Reader? optionalObject(String key) => raw[key] == null ? null : object(key);
+
+  List<String> strings(String key) => switch (raw[key]) {
+    final List<Object?> v when v.every((e) => e is String) => v.cast<String>(),
+    _ => _bad(key, 'a list of text'),
+  };
+
+  List<_Reader> optionalObjects(String key) =>
+      raw[key] == null ? const [] : objects(key);
 
   List<_Reader> objects(String key) => switch (raw[key]) {
     final List<Object?> v => [
