@@ -446,3 +446,111 @@ What we have not done yet:
   age, so one adult band is an approximation.
 
 Until the values are checked, the app does not use the bands.
+
+---
+
+## Stage 2 of 4: the deterministic scoring engine (10 Dec 2026)
+
+### What was built
+
+`lib/scoring/scoring.dart` turns a person's answers into scores and places each score
+in its band. It is pure Dart with no Flutter, the same answers always give the same
+result, and it runs on the phone without a network. No screen and no adaptive (IRT)
+engine were built.
+
+| Part | What it does |
+|---|---|
+| `ScoreSheet.score` | Takes the answers (item id → chosen point) and returns every score: the total, each subscale and each composite (OCI-OCD, OCI-HD). Reverse-scored items count `min + max − answer`, so on 0–4 an answer of 0 counts 4. |
+| `zoneOf` | Places a score in its band: **negative** at or below the lower boundary, **positive** at or above the upper one, **inconclusive** in between. |
+| `Screen` | One score in its band, with `evidenceChecked`: true only when the item wording, the structure behind the score and every source behind the band have been checked against the papers. **The app must not present a result where it is false.** Today it is false for every real result. |
+| `CrossCheckedScreen` | The hoarding rule from issue 5. The SI-R total decides. The OCI-HD can only make the result inconclusive, when the two are in opposite clear zones. If the person did not take the OCI-R, the SI-R stands alone. |
+
+**What it refuses to do:**
+
+- **score an incomplete questionnaire**: any unanswered item stops it, and the error
+  names the item. Nothing is filled in or prorated.
+- **accept an answer off the scale**, or for an item the instrument does not have;
+- **screen a score that has no band.** For example, the 18-item OCI-R total is
+  calculated but has no band, so it cannot be screened.
+
+**Tests:** 18 in `test/scoring_test.dart`.
+
+- Most run on a made-up four-item instrument whose every score can be worked out by
+  hand: answers 1, 1, 2, 4 with item 2 reversed give 1 + 3 + 2 + 4 = 10.
+- The rest run on the real files:
+  - all-zero SI-R answers give 8, because items 2 and 4 are reversed;
+  - a person who answers only the three hoarding items of the OCI-R screens
+    **negative** on the OCI-OCD and **positive** on the OCI-HD, which is decision 1
+    working as intended;
+  - an SI-R-positive, OCI-HD-negative pair comes out **inconclusive**.
+
+**Checking the tests themselves.** The engine was broken on purpose twice, and the
+tests caught both:
+
+- removing reverse scoring failed 2 tests;
+- moving the negative boundary by one failed 2 others.
+
+### Why it was built this way
+
+- **Scoring is arithmetic, so it runs on the phone.** `CLAUDE.md` makes the rule-based
+  score the offline fallback, and adding up 15 or 23 numbers needs no server.
+- **The result carries its own evidence flag.** A score from an unverified subscale key
+  or an unchecked band looks exactly like a real one. So every `Screen` says whether
+  everything behind it has been checked, and presenting it can be blocked on that one
+  flag.
+- **Abstention is part of the result, not an afterthought.** "Inconclusive" is one of
+  the three zones the engine returns. It is not an error or a missing value, so the
+  report has to handle it.
+- **The cross-check is one-sided on purpose.** The SI-R is the richer hoarding
+  instrument (team decision). The OCI-HD may stop a confident answer but may not
+  create one.
+
+### Alternatives considered and why they were rejected
+
+| Alternative | Why not |
+|---|---|
+| Prorating missing answers (for example, averaging the answered items) | Published prorating rules for these instruments have not been checked. Inventing one would make the score a different instrument. Refused until the team finds the rule in the papers. |
+| Scoring on the server | Fails the offline requirement, and adds a network round trip to plain addition. |
+| Returning a number only, and letting the screen decide what it means | The meaning (negative, inconclusive, positive) comes from the bands. Splitting it across two places is how a screen could quietly drop "inconclusive". |
+| A symmetric cross-check, where the OCI-HD could also make a negative SI-R positive | Three items would then be able to overrule a 23-item instrument. |
+
+### Any model, algorithm or library used, and why
+
+No model and no library beyond the Dart standard library. The rules are:
+
+- **sum** the item scores;
+- **reverse** an item as `min + max − answer`;
+- **compare** with the two band boundaries;
+- **cross-check:** clear disagreement means inconclusive.
+
+All four are fixed and fully specified, which is what makes the engine deterministic
+and testable.
+
+### Numbers a panel might ask for
+
+| Figure | Value | Where it comes from |
+|---|---|---|
+| Scoring tests | 18; 180 tests in total, all passing | `flutter test` |
+| Deliberate bugs caught by the tests | 2 of 2 | Removing reverse scoring; moving a boundary by one |
+| SI-R total for all-zero answers | 8 (items 2 and 4 reversed) | `test/scoring_test.dart` |
+| SI-R total for all-4 answers | 84 | same |
+| Real results currently presentable | 0. Every real result has `evidenceChecked` false | same |
+
+### The hardest question a panel could ask, and the honest answer
+
+**"Why should we trust your scoring code?"**
+
+- It is small, has no randomness, and is tested on an instrument small enough to score
+  by hand.
+- The tests were themselves checked: when bugs were added on purpose, the tests
+  failed.
+
+**The honest limit:** a score is only as right as the structure it adds up. Today the
+OCI-R subscale key is unverified, and the SI-R key comes from trial protocols, not
+the original paper. If either is wrong, the code will add up the wrong items
+correctly. That is why every result carries `evidenceChecked`, why it is false for
+every real result today, and why the app must not show a result until it is true.
+
+**A likely follow-up: "What if someone skips a question?"** The engine refuses to
+score. It does not guess. Whether either instrument has a published rule for
+missing answers is an open question for the team.

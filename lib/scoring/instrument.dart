@@ -308,8 +308,18 @@ class Instrument {
   /// checked against the paper.
   bool get isComplete => missingWording.isEmpty;
 
-  /// Structural facts not yet checked against the paper.
+  /// Structural facts not yet checked against the paper, including every
+  /// cut-off band.
   List<String> get unverifiedFacts => [
+    ...unverifiedStructure,
+    for (final band in cutoffs)
+      if (!band.checked) 'cut-off band (${band.scope})',
+  ];
+
+  /// The facts every score depends on (items, subscales, reverse scoring,
+  /// composites) that are not yet checked against the paper. Excludes the
+  /// cut-off bands, which only matter to the score they apply to.
+  List<String> get unverifiedStructure => [
     for (final (fact, provenance) in [
       ('citation', citationProvenance),
       ('version', versionProvenance),
@@ -321,8 +331,6 @@ class Instrument {
         ('composite ${composite.id}', composite.provenance),
     ])
       if (provenance.status != Evidence.paper) fact,
-    for (final band in cutoffs)
-      if (!band.checked) 'cut-off band (${band.scope})',
   ];
 
   /// Reads an instrument from its structure file and, if present, its text

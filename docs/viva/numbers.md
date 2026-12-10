@@ -69,6 +69,8 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 | Accuracy at 41 in that study | sensitivity 91.3%, specificity 82.8% | same, Table 2 | from source |
 | Same study's own recommended cut-off | ≥ 39 overall; 43 under age 40, 33 over age 60 | same | from source |
 | Item texts entered | 0 of 41 | `assets/instruments/*.text.json` | reproduced |
+| SI-R total for all-zero / all-4 answers | 8 / 84 (items 2 and 4 reversed) | `test/scoring_test.dart` | reproduced |
+| Real results currently presentable | 0 (`evidenceChecked` is false for all) | `test/scoring_test.dart` | reproduced |
 
 ## Repository and naming
 
@@ -83,8 +85,10 @@ Last checked: 10 Dec 2026. Each figure below was reproduced on that date unless 
 
 | Figure | Value | Reproduce with | Status |
 |---|---|---|---|
-| Automated tests | 162, all passing | `flutter test` | reproduced |
+| Automated tests | 180, all passing | `flutter test` | reproduced |
 | …of which item-bank tests | 35 | `flutter test test/instrument_bank_test.dart` | reproduced |
+| …of which scoring-engine tests | 18 | `flutter test test/scoring_test.dart` | reproduced |
+| Deliberate bugs caught by the scoring tests | 2 of 2 (no reverse scoring; a boundary moved by one) | mutate `lib/scoring/scoring.dart`, run the tests, restore | reproduced |
 | Static analysis issues | 0 | `flutter analyze` | reproduced |
 
 Update this file whenever a figure changes, in the same commit as the change.
