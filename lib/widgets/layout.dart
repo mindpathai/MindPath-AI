@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:mindpath_ai/project_info.dart';
 import 'package:mindpath_ai/theme/app_colors.dart';
 import 'package:mindpath_ai/theme/app_tokens.dart';
 import 'package:mindpath_ai/theme/app_typography.dart';
@@ -87,7 +88,7 @@ class ScreenScroll extends StatelessWidget {
 class BrandHeader extends StatelessWidget {
   const BrandHeader({
     super.key,
-    this.title = 'MindPath AI',
+    this.title = ProjectInfo.name,
     required this.caption,
     this.centered = false,
   });

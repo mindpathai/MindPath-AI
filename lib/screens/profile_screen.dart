@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mindpath_ai/project_info.dart';
 import 'package:mindpath_ai/routes/app_router.dart';
 import 'package:mindpath_ai/services/auth_scope.dart';
 import 'package:mindpath_ai/theme/app_colors.dart';
@@ -9,8 +10,11 @@ import 'package:mindpath_ai/theme/app_typography.dart';
 import 'package:mindpath_ai/widgets/ambient_background.dart';
 import 'package:mindpath_ai/widgets/app_buttons.dart';
 import 'package:mindpath_ai/widgets/app_card.dart';
+import 'package:mindpath_ai/widgets/dashboard_cards.dart';
 import 'package:mindpath_ai/widgets/form_message.dart';
+import 'package:mindpath_ai/widgets/icon_badge.dart';
 import 'package:mindpath_ai/widgets/layout.dart';
+import 'package:mindpath_ai/widgets/line_icon.dart';
 
 /// "You" tab: who is signed in, and Log out.
 class ProfileScreen extends StatefulWidget {
@@ -119,6 +123,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: AppSpace.s14),
                 const NoteText(
                   'Your details are private. Only you can see them.',
+                ),
+                const SizedBox(height: AppSpace.s18),
+                RowCard(
+                  glyph: LineGlyphs.info,
+                  tone: Tone.sage,
+                  title: 'About ${ProjectInfo.name}',
+                  caption: 'The project, the team and the current phase',
+                  onTap: () => context.push(AppRoutes.about),
                 ),
                 FormMessage(_error),
                 const SizedBox(height: AppSpace.s24),

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:mindpath_ai/app.dart';
+import 'package:mindpath_ai/project_info.dart';
 import 'package:mindpath_ai/screens/login_screen.dart';
 import 'package:mindpath_ai/services/mock_auth_service.dart';
 
@@ -162,6 +163,19 @@ void main() {
     await tester.tap(find.text('Questions'));
     await tester.pumpAndSettle();
     expect(find.text('Keep or let go'), findsOneWidget);
+  });
+
+  testWidgets('You opens About, and Back returns to You', (tester) async {
+    await _openHome(tester);
+    await tester.tap(find.text('You'));
+    await tester.pumpAndSettle();
+
+    await _tap(tester, find.text('About ${ProjectInfo.name}'));
+    expect(find.text(ProjectInfo.title), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out'), findsOneWidget);
   });
 
   for (final route in ['/therapy', '/progress', '/history', '/chat']) {

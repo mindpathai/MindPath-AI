@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:mindpath_ai/app.dart';
+import 'package:mindpath_ai/project_info.dart';
 import 'package:mindpath_ai/screens/login_screen.dart';
 import 'package:mindpath_ai/screens/safety_screen.dart';
 import 'package:mindpath_ai/services/auth_service.dart';
@@ -213,6 +214,20 @@ void main() {
         expect(find.text(line.number), findsOneWidget, reason: line.name);
       }
       expect(find.textContaining('coming soon'), findsNothing);
+    });
+
+    testWidgets('About shows the title, team, supervisor and phase', (
+      tester,
+    ) async {
+      await _open(tester, '/profile/about', signedIn: true);
+      expect(find.text(ProjectInfo.title), findsOneWidget);
+      expect(find.text(ProjectInfo.programme), findsOneWidget);
+      for (final member in ProjectInfo.members) {
+        expect(find.text(member.name), findsOneWidget);
+        expect(find.text(member.regNo), findsOneWidget);
+      }
+      expect(find.text(ProjectInfo.supervisor), findsOneWidget);
+      expect(find.text(ProjectInfo.phase), findsOneWidget);
     });
 
     testWidgets('You shows the account and logs out to Welcome', (

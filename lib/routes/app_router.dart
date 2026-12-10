@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'package:mindpath_ai/features.dart';
+import 'package:mindpath_ai/screens/about_screen.dart';
 import 'package:mindpath_ai/screens/assessment_screen.dart';
 import 'package:mindpath_ai/screens/chat_screen.dart';
 import 'package:mindpath_ai/screens/forgot_password_screen.dart';
@@ -32,6 +33,10 @@ class AppRoutes {
   static const String therapy = '/therapy';
   static const String progress = '/progress';
   static const String profile = '/profile';
+
+  /// Opened from the You tab; outside the tab bar, like [report].
+  static const String about = '/profile/about';
+
   static const String report = '/report';
   static const String history = '/history';
   static const String chat = '/chat';
@@ -124,6 +129,10 @@ GoRouter createRouter(AuthService auth) => GoRouter(
         _tab(AppRoutes.progress, (context, state) => const ProgressScreen()),
         _tab(AppRoutes.profile, (context, state) => const ProfileScreen()),
       ],
+    ),
+    GoRoute(
+      path: AppRoutes.about,
+      builder: (context, state) => const AboutScreen(),
     ),
     GoRoute(
       path: AppRoutes.report,

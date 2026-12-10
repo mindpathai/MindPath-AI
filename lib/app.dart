@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:mindpath_ai/project_info.dart';
 import 'package:mindpath_ai/routes/app_router.dart';
 import 'package:mindpath_ai/services/auth_scope.dart';
 import 'package:mindpath_ai/services/auth_service.dart';
@@ -33,7 +34,7 @@ class _MindPathAppState extends State<MindPathApp> {
     return AuthScope(
       service: _auth,
       child: MaterialApp.router(
-        title: 'MindPath AI',
+        title: ProjectInfo.name,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
         themeMode: ThemeMode.light,
