@@ -59,6 +59,10 @@ ml/artifacts/
 # HINDER dataset images (non-commercial licence, redistribution not granted)
 ml/eda/output/images_*.png
 **/.env
+**/.env.*
+!**/.env.example
+# Android Gradle output (the root /build/ rule does not reach it)
+android/build/
 *.pkl
 *.pt
 android/app/google-services.json
