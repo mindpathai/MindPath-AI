@@ -28,6 +28,7 @@ Map<String, Object?> _structure({
   List<Map<String, Object?>>? subscales,
   List<int> reverse = const [],
   List<Map<String, Object?>> cutoffs = const [],
+  Map<String, Object?> references = const {'r': 'A reference'},
   String status = 'paper',
 }) => {
   'schemaVersion': 1,
@@ -58,6 +59,7 @@ Map<String, Object?> _structure({
         ],
   },
   'reverseScored': {'status': status, 'items': reverse},
+  'references': references,
   'cutoffs': cutoffs,
 };
 
@@ -169,29 +171,49 @@ void main() {
       expect(sir.sharedAnchorProvenance, isNull);
     });
 
-    test('uses a total cut-off of 41, unresolved until "above" or "at or '
-        'above" is settled', () {
-      final total = sir.cutoffs.singleWhere((c) => c.scope == Cutoff.total);
-      expect((total.low, total.high), (41, 41));
-      expect(total.comparison, isNull);
-      expect(total.resolved, isFalse);
+    test('cut-offs are bands derived from every source, not one number', () {
+      final zones = {
+        for (final band in sir.cutoffs)
+          band.scope: (
+            band.negativeAtOrBelow,
+            band.inconclusive,
+            band.positiveAtOrAbove,
+          ),
+      };
+      expect(zones, {
+        CutoffBand.total: (38, (from: 39, to: 42), 43),
+        'clutter': (15, (from: 16, to: 17), 18),
+        'difficulty_discarding': (12, (from: 13, to: 14), 15),
+        'acquisition': (8, (from: 9, to: 13), 14),
+      });
     });
 
-    test('has a cut-off for each subscale, none yet checked on the paper', () {
-      final expected = {
-        'clutter': 15,
-        'difficulty_discarding': 13,
-        'acquisition': 13,
-      };
-      for (final subscale in sir.subscales) {
-        final cutoff = sir.cutoffs.singleWhere((c) => c.scope == subscale.id);
-        expect(
-          (cutoff.low, cutoff.comparison),
-          (expected[subscale.id], Comparison.above),
-          reason: subscale.id,
-        );
-        expect(cutoff.provenance.status, Evidence.secondary);
-        expect(cutoff.resolved, isFalse, reason: subscale.id);
+    test('each band boundary names the source that set it', () {
+      final total = sir.cutoffs.singleWhere((b) => b.scope == CutoffBand.total);
+      // "SI-R >= 39": 39 itself is positive there, so 38 is the last negative.
+      expect(total.lowerSources.map((s) => (s.value, s.reference)), [
+        (39, 'kellman2019'),
+      ]);
+      // A bare 42 might mean "above 42", so only 43 is positive by every
+      // reading.
+      expect(total.upperSources.map((s) => (s.value, s.reference)), [
+        (42, 'circulating'),
+      ]);
+      final acquisition = sir.cutoffs.singleWhere(
+        (b) => b.scope == 'acquisition',
+      );
+      // The sheet's "> 13" makes 13 negative, so 14 is the first score
+      // every source calls positive.
+      expect(acquisition.upperSources.single.reference, 'iocdf_sheet');
+    });
+
+    test('every cut-off source is cited and none is yet checked', () {
+      for (final band in sir.cutoffs) {
+        for (final source in band.sources) {
+          expect(sir.references, contains(source.reference));
+          expect(source.status, Evidence.unverified);
+        }
+        expect(band.checked, isFalse, reason: band.scope);
       }
     });
   });
@@ -290,30 +312,68 @@ void main() {
       expect(() => Instrument.fromJson(_structure(reverse: [7])), _rejected);
     });
 
+    Map<String, Object?> band(
+      String scope,
+      int negative,
+      int positive, {
+      String rule = 'unstated',
+      String reference = 'r',
+    }) => {
+      'scope': scope,
+      'negativeAtOrBelow': negative,
+      'positiveAtOrAbove': positive,
+      'sources': [
+        {'value': 5, 'rule': rule, 'reference': reference, 'status': 'paper'},
+      ],
+    };
+
+    test('a single bare cut-off still leaves its own value inconclusive', () {
+      final instrument = Instrument.fromJson(
+        _structure(cutoffs: [band(CutoffBand.total, 4, 6)]),
+      );
+      final total = instrument.cutoffs.single;
+      expect(total.inconclusive, (from: 5, to: 5));
+      expect(total.checked, isTrue);
+    });
+
+    test('a cut-off stated as "at or above" leaves no gap', () {
+      final total = Instrument.fromJson(
+        _structure(cutoffs: [band(CutoffBand.total, 4, 5, rule: 'atOrAbove')]),
+      ).cutoffs.single;
+      expect(total.inconclusive, isNull);
+    });
+
+    test('a band that does not follow from its sources is rejected', () {
+      expect(
+        () => Instrument.fromJson(
+          _structure(cutoffs: [band(CutoffBand.total, 5, 6)]),
+        ),
+        _rejected,
+      );
+    });
+
+    test('a cut-off citing an unknown reference is rejected', () {
+      expect(
+        () => Instrument.fromJson(
+          _structure(
+            cutoffs: [band(CutoffBand.total, 4, 6, reference: 'nowhere')],
+          ),
+        ),
+        _rejected,
+      );
+    });
+
     test(
       'a cut-off for an unknown subscale or above the maximum is rejected',
       () {
-        Map<String, Object?> cutoff(String scope, int value) => {
-          'scope': scope,
-          'low': value,
-          'high': value,
-          'comparison': 'above',
-          'status': 'paper',
-        };
         expect(
-          () => Instrument.fromJson(_structure(cutoffs: [cutoff('z', 1)])),
+          () => Instrument.fromJson(_structure(cutoffs: [band('z', 4, 6)])),
           _rejected,
         );
+        // Subscale b has one item, so its maximum is 4.
         expect(
-          () => Instrument.fromJson(_structure(cutoffs: [cutoff('b', 5)])),
+          () => Instrument.fromJson(_structure(cutoffs: [band('b', 4, 6)])),
           _rejected,
-        );
-        expect(
-          Instrument.fromJson(_structure(cutoffs: [cutoff(Cutoff.total, 12)]))
-              .cutoffs
-              .single
-              .resolved,
-          isTrue,
         );
       },
     );

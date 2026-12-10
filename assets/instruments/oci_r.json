@@ -6,13 +6,13 @@
   "notes": [
     "Structure only. Item text, instructions and response wording are in oci_r.text.json.",
     "Every fact has a status: \"paper\" = checked against the original paper, \"secondary\" = from another source named in \"source\", \"unverified\" = not yet checked.",
-    "Cut-offs are not yet taken from the paper, so the list is empty on purpose."
+    "Cut-offs are not encoded yet, on purpose: whether OCD severity uses all 18 items or the 15-item OCI-OCD is an open decision (docs/viva/05-assessment.md, issue 5). Candidate values: 21 for the 18-item total (Foa et al., 2002, as quoted by Wootton et al., 2015); 12 for OCI-OCD and 6 for OCI-HD (Wootton et al., 2015)."
   ],
   "citation": {
     "text": "Foa, E. B., Huppert, J. D., Leiberg, S., Langner, R., Kichic, R., Hajcak, G., & Salkovskis, P. M. (2002). The Obsessive-Compulsive Inventory: Development and validation of a short version. Psychological Assessment, 14(4), 485-496.",
     "doi": "10.1037/1040-3590.14.4.485",
     "status": "secondary",
-    "source": "Authors, year, journal, volume, pages and DOI confirmed by the team on 10 Dec 2026. The article title has not yet been checked."
+    "source": "Authors, year, journal, volume, pages and DOI confirmed by the team on 10 Dec 2026. Title, journal, volume, issue and pages also as printed in the reference list of Wootton et al. (2015), reference 13. Not yet checked against the paper itself."
   },
   "version": {
     "value": "OCI-R: the 18-item short version of the Obsessive-Compulsive Inventory (Foa et al., 2002).",
@@ -37,18 +37,45 @@
     "status": "unverified",
     "source": "Item numbers proposed from memory on 10 Dec 2026. Six subscales of three items is confirmed; which items belong to which subscale is not. Check against the paper's scoring key.",
     "list": [
-      { "id": "washing", "name": "Washing", "items": [5, 11, 17] },
-      { "id": "obsessing", "name": "Obsessing", "items": [6, 12, 18] },
-      { "id": "hoarding", "name": "Hoarding", "items": [1, 7, 13] },
-      { "id": "ordering", "name": "Ordering", "items": [3, 9, 15] },
-      { "id": "checking", "name": "Checking", "items": [2, 8, 14] },
-      { "id": "neutralizing", "name": "Neutralizing", "items": [4, 10, 16] }
+      {
+        "id": "washing",
+        "name": "Washing",
+        "items": [5, 11, 17]
+      },
+      {
+        "id": "obsessing",
+        "name": "Obsessing",
+        "items": [6, 12, 18]
+      },
+      {
+        "id": "hoarding",
+        "name": "Hoarding",
+        "items": [1, 7, 13]
+      },
+      {
+        "id": "ordering",
+        "name": "Ordering",
+        "items": [3, 9, 15]
+      },
+      {
+        "id": "checking",
+        "name": "Checking",
+        "items": [2, 8, 14]
+      },
+      {
+        "id": "neutralizing",
+        "name": "Neutralizing",
+        "items": [4, 10, 16]
+      }
     ]
   },
   "reverseScored": {
     "status": "unverified",
     "source": "Believed to have no reverse-scored items. Not yet checked against the paper.",
     "items": []
+  },
+  "references": {
+    "wootton2015": "Wootton, B. M., Diefenbach, G. J., Bragdon, L. B., Steketee, G., Frost, R. O., & Tolin, D. F. (2015). A contemporary psychometric evaluation of the Obsessive Compulsive Inventory - Revised (OCI-R). Psychological Assessment, 27(3), 874-882. doi:10.1037/pas0000075. Open access: PMC4530108."
   },
   "cutoffs": [],
   "textFile": "oci_r.text.json"

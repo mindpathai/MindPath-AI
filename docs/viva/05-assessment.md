@@ -15,10 +15,10 @@ Disorder), stored as data the scoring engine will read. No scoring, no adaptive
 
 | File | What it holds |
 |---|---|
-| `assets/instruments/oci_r.json`, `si_r.json` | **Structure**: number of items, subscales and which items belong to each, reverse-scored items, response range, cut-offs, citation, version. |
+| `assets/instruments/oci_r.json`, `si_r.json` | **Structure**: number of items, subscales and which items belong to each, reverse-scored items, response range, cut-off bands with the sources behind them, references, citation, version. |
 | `assets/instruments/oci_r.text.json`, `si_r.text.json` | **Wording**: respondent instructions, item text, response-point wording. **Every value is an empty placeholder today.** |
 | `lib/scoring/instrument.dart` | One `Instrument` type for both questionnaires, and a strict reader that rejects a malformed or self-contradictory file. Pure Dart, no Flutter. |
-| `test/instrument_bank_test.dart` | 25 tests: the real files load with the expected structure, and the reader rejects every kind of mistake it guards against. |
+| `test/instrument_bank_test.dart` | 30 tests: the real files load with the expected structure and bands, and the reader rejects every kind of mistake it guards against. |
 
 **No item text has been written, on purpose.** Every item's text is `null` and
 marked `unverified`. The team will copy the wording from the two papers. Until every
@@ -44,62 +44,116 @@ Every fact in the files says where it came from:
 | Time frame | Past month, confirmed | **Unknown** |
 | Subscale membership | **Unverified**: six subscales of three is confirmed, but which items go where was proposed from memory | From trial protocols: Clutter 9 items, Difficulty Discarding/Saving 7, Acquisition 7 |
 | Reverse-scored items | **Unverified**: believed to be none | From trial protocols: items 2 and 4 |
-| Cut-offs | **Not entered.** Not yet taken from the paper | Total 41, Clutter > 15, Difficulty Discarding > 13, Acquisition > 13, all from secondary sources (see below). Recorded, but **none is usable yet** |
+| Cut-offs | **Not entered**, on purpose: depends on the open 18- vs 15-item decision (issue 5) | **Bands** with an inconclusive zone, derived from every source's cut-off (issue 1). Every source value is unverified, so **none is usable yet** |
 | Instructions, item text, response wording | **Placeholder** | **Placeholder** |
 
 ### Open issues recorded here so they are not lost
 
-**1. The SI-R total cut-off: 41, by team decision, with an open question.**
+**1. SI-R cut-offs are bands, not single thresholds.**
 
-**The decision (10 Dec 2026):** use **41**, the value in widest use. 40 and 42 also
-circulate.
+**Why.** The instrument's own literature does not agree on a threshold. Read directly
+from the papers, the total cut-off is given as 39, 41 and others, and every subscale
+has two or three different values. A screening tool that hides that disagreement
+behind one number is overclaiming: it would tell someone scoring 40 that they screen
+positive or negative when the published evidence cannot say which. This is the
+abstention principle in `CLAUDE.md` applied to scoring. Where the evidence does not
+support a confident answer, the app gives none and says why.
 
-**Where 41 comes from.** This was read directly from the open-access paper, not
-recalled:
+**How.** Each scale has three zones:
 
-- *Kellman-McFarlane et al. (2019), "Saving Inventory – Revised: Psychometric
-  performance across the lifespan", Journal of Affective Disorders 252, 358–364,
-  doi:10.1016/j.jad.2019.04.007, PMC7294600.* It calls 41 the cut-off that "has
-  customarily been used". It does not derive 41 itself.
+- **negative**: every source calls this score negative;
+- **positive**: every source calls this score positive;
+- **inconclusive**: in between. The app will say that published sources disagree in
+  this range, so it will not call it.
+
+The zones are **derived** from the sources, not typed in by hand. Each source keeps
+its own value and its own **rule**, exactly as it words it:
+
+- "≥ 39": 39 itself is positive;
+- "> 13": 13 itself is negative;
+- a bare number ("a cut-off of 41"): the source does not say, so the band allows
+  both readings.
+
+The last score every source calls negative is the **negative boundary**. The first
+score every source calls positive, however it is read, is the **positive boundary**.
+The file states both boundaries so a reader can see them, and the reader rejects the
+file if they do not follow from the sources. Every boundary can be traced to the
+source that set it.
+
+This also settles the "above 41 or 41 and above" question. 41 now falls inside the
+total's inconclusive zone whichever way it is read, so no single integer flips a
+result.
+
+**The bands as encoded (10 Dec 2026).** Every source value is `unverified` until
+checked against its paper. These are the current values, not final ones.
+
+| Scale (range) | Sources: value and rule | Negative | Inconclusive | Positive |
+|---|---|---|---|---|
+| Total (0–92) | Kellman-McFarlane 2019: 39, "≥" · circulating: 40, bare · Tolin 2011: 41, bare · circulating: 42, bare | ≤ 38 | 39–42 | ≥ 43 |
+| Clutter (0–36) | IOCDF sheet: 15, ">" · Tolin 2011: 17, bare · Kellman-McFarlane 2019: 17, bare | ≤ 15 | 16–17 | ≥ 18 |
+| Difficulty Discarding (0–28) | IOCDF sheet: 13, ">" · Tolin 2011: 14, bare · Kellman-McFarlane 2019: 13, bare | ≤ 12 | 13–14 | ≥ 15 |
+| Acquisition (0–28) | IOCDF sheet: 13, ">" · Tolin 2011: 9, bare · Kellman-McFarlane 2019: 11, bare | ≤ 8 | 9–13 | ≥ 14 |
+
+**How this differs from the team's first sketch, and why.** The team's rule was "at or
+below the lowest published cut-off is negative, at or above the highest is positive".
+Applied to bare numbers, that rule contradicted two sources on their own terms:
+
+| Scale | First sketch | Encoded | Why |
+|---|---|---|---|
+| Total | ≤ 39 / 40–41 / ≥ 42 | ≤ 38 / 39–42 / ≥ 43 | Kellman-McFarlane write "SI-R ≥ 39", so 39 is positive by that source. A bare 42 may mean "above 42". |
+| Clutter | ≤ 15 / 16 / ≥ 17 | ≤ 15 / 16–17 / ≥ 18 | A bare 17 may mean "above 17". |
+| Difficulty Discarding | not given | ≤ 12 / 13–14 / ≥ 15 | Bare 13 and 14, read both ways. |
+| Acquisition | ≤ 9 / 10–12 / ≥ 13 | ≤ 8 / 9–13 / ≥ 14 | A bare 9 may mean "9 or above". The sheet's "> 13" makes 13 negative. |
+
+**DECISION NEEDED (team):** how to read bare numbers. They are read both ways above,
+which is the cautious choice and widens the bands. If the team decides to read them as
+"at or above", the bands narrow to:
+
+- Total: ≤ 38 / 39–41 / ≥ 42
+- Clutter: ≤ 15 / 16 / ≥ 17
+- Difficulty Discarding: ≤ 12 / 13 / ≥ 14
+- Acquisition: ≤ 8 / 9–13 / ≥ 14
+
+"At or above" is common, and it is how Kellman-McFarlane write their own cut-offs. It
+is still an assumption, so it has not been made here. The change would be one word per
+source in `si_r.json` (`unstated` → `atOrAbove`).
+
+**Where the total values come from.** This was read directly from the open-access
+paper, not recalled:
+
+- *Kellman-McFarlane et al. (2019), Journal of Affective Disorders 252, 358–364,
+  doi:10.1016/j.jad.2019.04.007, PMC7294600.* It describes 41 as the cut-off that "has
+  customarily been used", and recommends "SI-R ≥ 39" from its own ROC analysis.
 - It traces 41 to a brief mention in *Tolin, Meunier, Frost & Steketee (2011), Journal
   of Anxiety Disorders 25, 43–48, doi:10.1016/j.janxdis.2010.08.001*. That paper refers
   to an **unpublished** ROC analysis of 74 people who hoard and 58 community controls.
-- **Kellman-McFarlane et al.'s own recommendation is lower:** "SI-R ≥ 39" for the full
-  sample, from their own ROC analysis. They also report that the best cut-off changes
-  with age: 43 for people under 40, 33 for people over 60.
-- In their table, 40, 41 and 42 have nearly the same accuracy, as Youden's J:
+  The Tolin subscale values (14, 17, 9) are as quoted by Kellman-McFarlane et al.
+- **40 and 42 have no identified source.** The team reported them as circulating. In
+  Kellman-McFarlane et al. they appear only as candidate rows in Table 2, not as
+  recommendations. If no source proposing 42 is found, it should be removed. The total
+  band would then become ≤ 38 / 39–41 / ≥ 42.
+- In that Table 2, 40, 41 and 42 have nearly the same accuracy (Youden's J):
   - 40: J 0.74, sensitivity 92.2%, specificity 81.9%;
   - 41: J 0.74, sensitivity 91.3%, specificity 82.8%;
   - 42: J 0.73, sensitivity 89.5%, specificity 83.3%.
 
-  That is probably why all three circulate.
+  This is why one exact threshold cannot be defended.
+- The IOCDF scoring sheet's exact document, date and URL are not yet recorded.
 
-**Still open: does 41 mean "above 41" or "41 or above"?** Neither source says. Kellman-
-McFarlane et al. write their own cut-offs as "≥", but give 41 as a bare number. This
-decides the result for anyone scoring exactly 41. So the file stores 41 with
-`comparison` empty, and the code treats the cut-off as unresolved until that is
-settled. **Questions for the team and supervisor:**
+**2. Known limitation: the best cut-off changes with age.** Kellman-McFarlane et al.
+(2019, Table 3) found the optimal cut-offs differ by age group:
 
-- should the app follow the conventional 41, or the more recent evidence for 39?
-- should the cut-off depend on age, given that our users are adults of all ages?
+| Age group | Total | Clutter | Difficulty Discarding | Acquisition |
+|---|---|---|---|---|
+| Up to 40 | 43 | 17 | 15 | 11 |
+| 40–60 | 39 | 15 | 13 | 8 |
+| Over 60 | 33 | 16 | 12 | 9 |
 
-**2. The SI-R subscale cut-offs: three sources, three sets of values.**
-
-The uniform "above 13" was dropped. The file now follows the **IOCDF scoring sheet**, as
-the team decided, marked `secondary`. Two published sources give different values:
-
-| Subscale (maximum) | IOCDF sheet (encoded) | Tolin et al. (2011) | Kellman-McFarlane et al. (2019) |
-|---|---|---|---|
-| Clutter (0–36) | > 15 | 17 | 17 |
-| Difficulty Discarding (0–28) | > 13 | 14 | 13 |
-| Acquisition (0–28) | > 13 | 9 | 11 |
-
-The published values are given as bare numbers, so "above" vs "at or above" is unknown
-for them too. **Acquisition** is where the sources disagree most: "above 13" on the
-IOCDF sheet against 9 or 11 in the papers. Someone with an Acquisition score of 12
-would screen positive by the papers and negative by the sheet. This needs settling
-before any subscale cut-off is used. Kellman-McFarlane et al. also report subscale
-cut-offs that vary with age.
+The paper writes the age bands inconsistently ("<40" in one place, "≤40" in
+another). MindPath AI is for adults aged 18 and over and **does not collect age**, so
+it uses one band for all adults, built from the full-sample values. **That is an
+approximation.** It is probably too lenient for older adults and too strict for younger
+ones. Adjusting by age is **out of scope** and is not built.
 
 **3. Which SI-R version we encode.** An "SI-R (Modified Format)" is also in wide use. We
 encode the **original SI-R item numbering from Frost, Steketee & Grisham (2004)**. Item
@@ -112,7 +166,7 @@ Format.
 wording may be reproduced in an app and in a public GitHub repository. The question
 has gone to the supervisor. That is why the wording lives in separate `*.text.json`
 files: they can be git-ignored and the structure files, the build and all tests still
-work. This was tested by removing both files and running the tests (25 of 25 passed).
+work. This was tested by removing both files and running the instrument tests (30 of 30 passed, re-run on 10 Dec 2026 after the band change).
 `pubspec.yaml` lists the folder rather than each file, so a missing text file does not
 break the build either.
 
@@ -123,9 +177,34 @@ options.*
 
 **The problem.** The OCI-R has a three-item Hoarding subscale. Hoarding Disorder has
 been a separate diagnosis from OCD since DSM-5 (2013), and the app screens for it
-separately with the SI-R. Wootton et al. (2015) support scoring the OCI-R as a
-**15-item OCD measure**, with the hoarding items handled separately (full reference to
-be added). That leaves two questions:
+separately with the SI-R.
+
+**What Wootton et al. (2015) say.** This was read directly from the open-access
+manuscript:
+
+- *Wootton, B. M., Diefenbach, G. J., Bragdon, L. B., Steketee, G., Frost, R. O., &
+  Tolin, D. F. (2015). A contemporary psychometric evaluation of the Obsessive
+  Compulsive Inventory – Revised (OCI-R). Psychological Assessment, 27(3), 874–882.
+  doi:10.1037/pas0000075. PMC4530108.*
+- **The split.** They divide the OCI-R into:
+  - **OCI-OCD**: the 15 items outside the hoarding subscale, covering five
+    dimensions, scored 0–60;
+  - **OCI-HD**: the three hoarding items, scored 0–12.
+
+  They give **no item numbers**, so this paper cannot be used to check our OCI-R
+  subscale key.
+- **Their cut-offs.**
+  - **OCI-OCD: 12.** Sensitivity .82, specificity .83, positive predictive power .61,
+    AUC .91.
+  - **OCI-HD: 6.** Sensitivity .92, specificity .93, AUC .97.
+
+  Both are bare numbers, so "≥" or ">" is not stated. They derived no cut-off for the
+  18-item total.
+- **The original 18-item cut-off.** They quote Foa et al. (2002) as recommending **21**
+  to distinguish OCD from people without anxiety disorders. Other authors recommend
+  anywhere from 14 to 36 for various populations.
+
+That leaves two questions:
 
 - (a) does the OCD severity score use all **18** items or **15**?
 - (b) does hoarding evidence come from the **SI-R alone**, or from the SI-R **and** the
@@ -134,8 +213,8 @@ be added). That leaves two questions:
 | Option | OCD score | Hoarding evidence | For | Against |
 |---|---|---|---|---|
 | **A** | OCI-R, 18 items | SI-R only | The instrument exactly as published and validated. The OCI-R total cut-off was set on the 18-item total. | Hoarding symptoms raise the OCD score. Someone who hoards but has no OCD could cross the OCD cut-off, so the two screens are not cleanly separated. |
-| **B** | OCI-R, 15 items | SI-R only | Matches DSM-5's separation and Wootton et al. (2015). Each condition gets its own measure, which helps the report explain the result. | The published 18-item cut-off no longer applies; a 15-item cut-off must come from the literature (whether Wootton et al. give one is not yet checked). The three hoarding items would be asked and then ignored, or dropped, which changes the instrument as administered. |
-| **C** | OCI-R, 15 items | SI-R **plus** the three OCI-R hoarding items | Uses every answer the person gives. | Two questionnaires measuring the same thing are **not independent evidence**. The fusion and abstention design treats channels as independent, so agreement between them would look stronger than it is, and the three items would count twice. |
+| **B** | OCI-R, 15 items | SI-R only | Matches DSM-5's separation and Wootton et al. (2015). Each condition gets its own measure, which helps the report explain the result. | The 18-item cut-off (21) no longer applies. The 15-item cut-off (12) comes from one study, so under the band rule it would leave its own value inconclusive (≤ 11 / 12 / ≥ 13). The three hoarding items would be asked and then ignored, or dropped, which changes the instrument as administered. |
+| **C** | OCI-R, 15 items | SI-R **plus** the three OCI-R hoarding items | Uses every answer the person gives. Wootton et al. found the three items separate hoarding well on their own (OCI-HD, AUC .97). | Two questionnaires measuring the same thing are **not independent evidence**. The fusion and abstention design treats channels as independent, so agreement between them would look stronger than it is, and the three items would count twice. |
 | **D** | Both 18 and 15 reported | SI-R only | Comparable with studies that use either version. | Two OCD numbers on one report is the kind of unclarity the panel marked down. |
 
 **What the choice affects:**
@@ -149,15 +228,28 @@ be added). That leaves two questions:
 subscale, so a 15-item score is simply the total minus that subscale, and any option
 can be built without changing them.
 
-**Before deciding, check:**
+**Already answered:** Wootton et al. give a 15-item cut-off (12) and a 3-item one (6).
+**Still to check:** whether any later study confirms 12 for the OCI-OCD, since one
+study is a thin basis for a cut-off. Also, Foa et al.'s 21 was set on the full
+18-item total, hoarding items included, so it cannot be reused for a 15-item score.
 
-- does Wootton et al. (2015) give a validated 15-item cut-off?
-- does the OCI-R paper's cut-off rely on the hoarding items?
+**6. A known limitation of the SI-R itself.** *Wilson, L. A., Scarfo, J., Suleyman, E.,
+Rehm, I. C., & Baldwin, P. A. (2023). A latent factor approach to the Saving Inventory –
+Revised: Congeneric evaluation of construct and content validity. Journal of Affective
+Disorders, 323, 689–697. doi:10.1016/j.jad.2022.12.013. PMID 36526114.* (Journal,
+volume, pages and DOI taken from the NCBI PubMed record, not from memory.)
 
-**6. A known limitation of the SI-R itself.** A 2023 congeneric study confirmed the
-SI-R's three-factor structure (Clutter, Difficulty Discarding, Acquisition) as valid and
-well-fitting, but suggested the wording of some items could be improved (full reference
-to be added). We record this as a limitation of the instrument, and **we do not change
+The abstract says:
+
+- the three-factor structure "was confirmed as a valid, reliable and good fitting
+  model", though the Difficulty Discarding and Clutter subscales "were required to
+  covary";
+- "revision of item wording may improve content validity".
+
+It also names its own limitations: the data were collected during the 2020 COVID-19
+pandemic, and participants' diagnoses were not verified.
+
+We record the wording point as a limitation of the instrument, and **we do not change
 any wording ourselves**. A reworded item would no longer be the validated SI-R, and any
 improvement has to come from the instrument's authors and be re-validated.
 
@@ -170,8 +262,8 @@ improvement has to come from the instrument's authors and be re-validated.
 - the wording of points 0–4;
 - the subscale membership;
 - whether any item is reverse-scored;
-- the cut-off(s);
-- the article title.
+- the cut-off(s), once the 18- vs 15-item decision is made;
+- a check of the citation against the paper itself (the title now matches the reference list of Wootton et al., 2015).
 
 **SI-R:** Frost, Steketee & Grisham (2004), Behaviour Research and Therapy.
 
@@ -180,8 +272,9 @@ improvement has to come from the instrument's authors and be re-validated.
 - the instructions;
 - the time frame;
 - the response wording for each item;
-- confirmation of the subscale key, the reverse items and the cut-offs against the
-  paper.
+- confirmation of the subscale key and the reverse items against the paper;
+- for every cut-off source: its value and its exact wording ("≥", ">" or a bare number), checked against that source;
+- the IOCDF scoring sheet's exact document, date and URL.
 
 For every value: paste it exactly, set its status to `paper`, and put the page number
 in `source`.
@@ -206,7 +299,8 @@ in `source`.
   - an item is in two subscales or in none;
   - a subscale names an item that doesn't exist;
   - a reverse-scored item doesn't exist;
-  - a cut-off is above the highest possible score;
+  - a cut-off band's boundaries do not follow from its sources, or go above the highest possible score;
+  - a cut-off source cites a reference that is not listed;
   - a status is not one of the three allowed values;
   - the text file is for another instrument or has the wrong number of items.
 
@@ -223,15 +317,22 @@ in `source`.
 | Dart constants in code | Simpler to load and typed, but the wording would be buried in source code. Checking against the paper would need a programmer, and Python could not read it if Module 6 or 7 needs the item structure. |
 | Wording and structure in one file | The wording could not then be withheld for licence reasons without also removing the structure the engine and tests need. |
 | Writing item text from memory and flagging it "to check" | Rejected outright. A plausible but slightly wrong item is harder to catch than an empty one, and would quietly invalidate every score built on it. |
-| Keeping the SI-R total cut-off as a range (40–42) | That was Stage 1's first version. The team then chose 41 as the value in widest use. The disagreement is not hidden: the other values, the source of 41 and the newer evidence for 39 are recorded next to it in `si_r.json` and in issue 1. |
+| One cut-off per scale (for example SI-R total 41) | It hides real disagreement between sources, and needs an "above or at or above" ruling that no source gives. A score of exactly 41 would flip between positive and negative on that ruling alone. Replaced by bands. |
+| Band boundaries typed in by hand from the lowest and highest bare values | That was the first sketch. Two of its boundaries contradicted the sources they came from (39 under "≥ 39", 13 under "> 13"). Deriving the boundaries from each source's own wording makes that impossible, and the reader enforces it. |
+| Age-specific cut-offs | The app does not collect age, and adding age adjustment is out of scope. Recorded as a limitation (issue 2). |
 | Items listing their own subscale (instead of subscales listing items) | Harder to compare against a published scoring key, which lists items per subscale. |
 
 ### Any model, algorithm or library used, and why
 
 None beyond the Dart standard library. The JSON is read with `dart:convert`, and the
-reader is hand-written so every error names the exact field that is wrong. No
-psychometric algorithm runs in this stage. Scoring (sums, reverse scoring, subscale
-totals) is Stage 2, and the adaptive IRT engine is Stage 3.
+reader is hand-written so every error names the exact field that is wrong.
+
+The one rule in this stage is the **band derivation** (issue 1). For each source, take
+the lowest score it might call positive and the lowest score it certainly calls
+positive. The negative boundary is just below the smallest of the first; the positive
+boundary is the largest of the second. It is a direct reading of the sources, not a
+statistical method. Scoring (sums, reverse scoring, subscale totals, placing a score
+in a zone) is Stage 2, and the adaptive IRT engine is Stage 3.
 
 ### Numbers a panel might ask for
 
@@ -242,12 +343,15 @@ totals) is Stage 2, and the adaptive IRT engine is Stage 3.
 | SI-R items | 23: Clutter 9, Difficulty Discarding 7, Acquisition 7 | Trial protocols; `si_r.json` |
 | SI-R score range | 0–92 total; Clutter 0–36, others 0–28 | 23 × 4; tested |
 | SI-R reverse-scored items | 2 (Acquisition), 4 (Difficulty Discarding) | Trial protocols; tested |
-| SI-R total cut-off | **41** (team decision). "Above" vs "at or above" still unresolved | Tolin et al. (2011), via Kellman-McFarlane et al. (2019) |
+| SI-R total band | Negative ≤ 38, inconclusive 39–42, positive ≥ 43 | Derived from 4 sources; `si_r.json` |
+| SI-R subscale bands | Clutter ≤ 15 / 16–17 / ≥ 18; Difficulty Discarding ≤ 12 / 13–14 / ≥ 15; Acquisition ≤ 8 / 9–13 / ≥ 14 | Derived from 3 sources each; tested |
+| Cut-off in widest use | 41, traced to an unpublished analysis in Tolin et al. (2011) | Kellman-McFarlane et al. (2019) |
 | Accuracy at 41 in that study's sample | Sensitivity 91.3%, specificity 82.8% | Kellman-McFarlane et al. (2019), Table 2 |
 | Same study's own recommended cut-off | ≥ 39 overall; 43 under age 40, 33 over age 60 | Kellman-McFarlane et al. (2019) |
-| SI-R subscale cut-offs encoded | Clutter > 15, Difficulty Discarding > 13, Acquisition > 13 | IOCDF scoring sheet; papers differ (see issue 2) |
+| OCI-OCD (15 items) and OCI-HD (3 items) cut-offs | 12 and 6 | Wootton et al. (2015) |
+| Original OCI-R (18 items) cut-off | 21 | Foa et al. (2002), as quoted by Wootton et al. (2015) |
 | Item texts written so far | 0 of 41 | `*.text.json` |
-| Tests | 25 new; 152 in total, all passing | `flutter test` |
+| Tests | 30 for the item banks; 157 in total, all passing | `flutter test` |
 
 ### The hardest question a panel could ask, and the honest answer
 
@@ -266,10 +370,30 @@ history line by line. If that is not enough, a later step could store a fingerpr
 of each checked item's text so an edit clears the mark automatically. That is not
 built.
 
-A likely follow-up is **"And what is your SI-R cut-off, and where does it come from?"**
-The honest answer: 41, the value in widest use. It traces back to an unpublished
-analysis mentioned in Tolin et al. (2011), and Kellman-McFarlane et al. (2019) describe
-it as the customary value. Their own data suggest 39 and show that the best value
-changes with age. We know this and have recorded it. We have not yet settled whether a
-score of exactly 41 counts as positive, so the app does not use the cut-off until that
-is decided.
+A likely follow-up is **"And what is your SI-R cut-off?"**
+
+We deliberately do not have one, because the literature does not agree on one:
+
+- the value in widest use, 41, traces back to an unpublished analysis mentioned in
+  Tolin et al. (2011);
+- the most recent paper we read recommends 39;
+- cut-offs of 40 to 42 perform almost identically in that paper's data.
+
+So the app uses a band for the SI-R total:
+
+| Total score | What the app says |
+|---|---|
+| 38 or below | Negative |
+| 43 or above | Positive |
+| 39 to 42 | Inconclusive, because published sources disagree in this range |
+
+Each boundary names the source that set it. The subscales work the same way.
+
+What we have not done yet:
+
+- checked any of these values against the original papers;
+- decided how to read cut-offs that papers give as bare numbers;
+- adjusted for age. The best cut-off changes with age, and the app does not collect
+  age, so one adult band is an approximation.
+
+Until the values are checked, the app does not use the bands.

@@ -15,6 +15,8 @@
 /// Pure Dart with no Flutter import, so it can be tested without a UI.
 library;
 
+import 'dart:math' as math;
+
 /// How far a fact has been checked.
 enum Evidence {
   /// Not yet checked against anything.
@@ -102,36 +104,88 @@ class Item {
   bool get usable => text != null && wording.status == Evidence.paper;
 }
 
-enum Comparison { above, atOrAbove }
+/// How a source words its cut-off.
+enum CutoffRule {
+  /// "≥ value": a score of exactly the value screens positive.
+  atOrAbove,
 
-/// A screening cut-off for the total or for one subscale.
-///
-/// [low] and [high] differ while sources disagree; such a cut-off is
-/// unresolved and must not be used.
-class Cutoff {
-  const Cutoff({
-    required this.scope,
-    required this.low,
-    required this.high,
-    required this.comparison,
-    required this.provenance,
+  /// "> value": a score of exactly the value screens negative.
+  above,
+
+  /// A bare number: the source does not say which.
+  unstated,
+}
+
+/// One cut-off for a scale, as one source gives it.
+class CutoffSource {
+  const CutoffSource({
+    required this.value,
+    required this.rule,
+    required this.reference,
+    required this.status,
     required this.note,
+  });
+
+  final int value;
+  final CutoffRule rule;
+
+  /// Key into [Instrument.references].
+  final String reference;
+  final Evidence status;
+  final String? note;
+
+  /// The lowest score this source might call positive.
+  int get earliestPositive => rule == CutoffRule.above ? value + 1 : value;
+
+  /// The lowest score this source certainly calls positive, however its
+  /// wording is read.
+  int get certainPositive => rule == CutoffRule.atOrAbove ? value : value + 1;
+}
+
+/// A screening band for the total or one subscale, built from every
+/// source's cut-off.
+///
+/// The sources do not agree on a single threshold, so the band does not
+/// pick one. A score is negative only where every source calls it negative,
+/// positive only where every source calls it positive, and inconclusive in
+/// between: the app abstains there because the literature disagrees.
+class CutoffBand {
+  const CutoffBand({
+    required this.scope,
+    required this.negativeAtOrBelow,
+    required this.positiveAtOrAbove,
+    required this.sources,
   });
 
   static const String total = 'total';
 
   /// [total] or a subscale id.
   final String scope;
-  final int low;
-  final int high;
+  final int negativeAtOrBelow;
+  final int positiveAtOrAbove;
+  final List<CutoffSource> sources;
 
-  /// Null while it is unknown whether the rule is "above" or "at or above".
-  final Comparison? comparison;
-  final Provenance provenance;
-  final String? note;
+  /// The scores reported as inconclusive, or null where the sources agree
+  /// closely enough to leave no gap.
+  ({int from, int to})? get inconclusive =>
+      positiveAtOrAbove - negativeAtOrBelow > 1
+      ? (from: negativeAtOrBelow + 1, to: positiveAtOrAbove - 1)
+      : null;
 
-  bool get resolved =>
-      low == high && comparison != null && provenance.status == Evidence.paper;
+  /// The sources that set the negative boundary.
+  List<CutoffSource> get lowerSources => [
+    for (final s in sources)
+      if (s.earliestPositive == negativeAtOrBelow + 1) s,
+  ];
+
+  /// The sources that set the positive boundary.
+  List<CutoffSource> get upperSources => [
+    for (final s in sources)
+      if (s.certainPositive == positiveAtOrAbove) s,
+  ];
+
+  /// Every source has been checked against its paper.
+  bool get checked => sources.every((s) => s.status == Evidence.paper);
 }
 
 class Instrument {
@@ -152,6 +206,7 @@ class Instrument {
     required this.reverseProvenance,
     required this.items,
     required this.cutoffs,
+    required this.references,
     required this.instructions,
     required this.instructionsProvenance,
     required this.sharedAnchorProvenance,
@@ -174,7 +229,10 @@ class Instrument {
 
   /// In published order.
   final List<Item> items;
-  final List<Cutoff> cutoffs;
+  final List<CutoffBand> cutoffs;
+
+  /// Full references cited by the cut-off sources, by key.
+  final Map<String, String> references;
 
   /// Respondent instructions, or null until copied from the paper.
   final String? instructions;
@@ -221,10 +279,10 @@ class Instrument {
       ('response scale', scaleProvenance),
       ('subscale membership', subscaleProvenance),
       ('reverse-scored items', reverseProvenance),
-      for (final cutoff in cutoffs)
-        ('cut-off (${cutoff.scope})', cutoff.provenance),
     ])
       if (provenance.status != Evidence.paper) fact,
+    for (final band in cutoffs)
+      if (!band.checked) 'cut-off band (${band.scope})',
   ];
 
   /// Reads an instrument from its structure file and, if present, its text
@@ -307,35 +365,77 @@ class Instrument {
         ),
     ];
 
-    final cutoffs = [
-      for (final c in s.objects('cutoffs'))
-        Cutoff(
-          scope: c.string('scope'),
-          low: c.integer('low'),
-          high: c.integer('high'),
-          comparison: switch (c.optionalString('comparison')) {
-            null => null,
-            'above' => Comparison.above,
-            'atOrAbove' => Comparison.atOrAbove,
-            final other => throw InstrumentFormatException(
-              '$id: unknown comparison "$other"',
-            ),
-          },
-          provenance: c.provenance(),
-          note: c.optionalString('note'),
-        ),
-    ];
-    for (final c in cutoffs) {
-      final isTotal = c.scope == Cutoff.total;
-      if (!isTotal && !subscales.any((sub) => sub.id == c.scope)) {
-        throw InstrumentFormatException('$id: cut-off for unknown ${c.scope}');
+    final references = {
+      for (final MapEntry(:key, :value)
+          in (s.optionalObject('references')?.raw ?? const {}).entries)
+        key: switch (value) {
+          final String text => text,
+          _ => throw InstrumentFormatException('$id: reference $key not text'),
+        },
+    };
+
+    final cutoffs = <CutoffBand>[];
+    for (final c in s.objects('cutoffs')) {
+      final scope = c.string('scope');
+      final isTotal = scope == CutoffBand.total;
+      if (!isTotal && !subscales.any((sub) => sub.id == scope)) {
+        throw InstrumentFormatException('$id: cut-off for unknown $scope');
+      }
+      final sources = [
+        for (final src in c.objects('sources'))
+          CutoffSource(
+            value: src.integer('value'),
+            rule: switch (src.string('rule')) {
+              'atOrAbove' => CutoffRule.atOrAbove,
+              'above' => CutoffRule.above,
+              'unstated' => CutoffRule.unstated,
+              final other => throw InstrumentFormatException(
+                '$id: unknown cut-off rule "$other"',
+              ),
+            },
+            reference: src.string('reference'),
+            status: src.provenance().status,
+            note: src.optionalString('note'),
+          ),
+      ];
+      if (sources.isEmpty) {
+        throw InstrumentFormatException('$id: cut-off $scope has no sources');
+      }
+      for (final src in sources) {
+        if (!references.containsKey(src.reference)) {
+          throw InstrumentFormatException(
+            '$id: cut-off $scope cites unknown reference ${src.reference}',
+          );
+        }
+      }
+      // The zones follow from the sources; the file states them too, so a
+      // reader can see them, and must agree.
+      final negative =
+          sources.map((src) => src.earliestPositive).reduce(math.min) - 1;
+      final positive = sources
+          .map((src) => src.certainPositive)
+          .reduce(math.max);
+      if (c.integer('negativeAtOrBelow') != negative ||
+          c.integer('positiveAtOrAbove') != positive) {
+        throw InstrumentFormatException(
+          '$id: cut-off $scope should be negative <= $negative and '
+          'positive >= $positive, from its sources',
+        );
       }
       final ceiling = items
-          .where((item) => isTotal || item.subscaleId == c.scope)
+          .where((item) => isTotal || item.subscaleId == scope)
           .fold(0, (sum, item) => sum + item.scale.max);
-      if (c.low < 0 || c.low > c.high || c.high > ceiling) {
-        throw InstrumentFormatException('$id: cut-off ${c.scope} out of range');
+      if (negative < 0 || positive > ceiling) {
+        throw InstrumentFormatException('$id: cut-off $scope out of range');
       }
+      cutoffs.add(
+        CutoffBand(
+          scope: scope,
+          negativeAtOrBelow: negative,
+          positiveAtOrAbove: positive,
+          sources: sources,
+        ),
+      );
     }
 
     final citation = s.object('citation');
@@ -358,6 +458,7 @@ class Instrument {
       reverseProvenance: reverseJson.provenance(),
       items: items,
       cutoffs: cutoffs,
+      references: references,
       instructions: words.instructions,
       instructionsProvenance: words.instructionsProvenance,
       sharedAnchorProvenance: words.sharedAnchorProvenance,
